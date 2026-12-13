@@ -10,14 +10,18 @@
 /* UIcons by Flaticon (https://www.flaticon.com/uicons) — only the icons this app uses */
 @font-face { font-family: "uicons-regular-rounded"; src: url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.woff2") format("woff2"), url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.woff") format("woff"), url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.eot#iefix") format("embedded-opentype"); font-display: swap; }
 i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:before, span[class*="fi-rr-"]:before { font-family: uicons-regular-rounded !important; font-style: normal; font-weight: normal !important; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.fi-rr-a:before{content:"\e01d"}
 .fi-rr-angle-small-right:before{content:"\e092"}
 .fi-rr-arrow-left:before{content:"\e0e6"}
 .fi-rr-arrow-up-right-from-square:before{content:"\e10a"}
+.fi-rr-badge-check:before{content:"\e161"}
 .fi-rr-ban:before{content:"\e17d"}
 .fi-rr-briefcase:before{content:"\e2af"}
 .fi-rr-building:before{content:"\e2d5"}
 .fi-rr-calendar:before{content:"\e30c"}
+.fi-rr-calendar-check:before{content:"\e311"}
 .fi-rr-calendar-clock:before{content:"\e312"}
+.fi-rr-calendar-xmark:before{content:"\e327"}
 .fi-rr-camera:before{content:"\e330"}
 .fi-rr-cat:before{content:"\e38a"}
 .fi-rr-check:before{content:"\e3d7"}
@@ -25,10 +29,16 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-clock:before{content:"\e46f"}
 .fi-rr-comment-alt:before{content:"\e4e6"}
 .fi-rr-compass-alt:before{content:"\e50f"}
+.fi-rr-cross-circle:before{content:"\e577"}
 .fi-rr-exclamation:before{content:"\e717"}
+.fi-rr-ghost:before{content:"\e8b5"}
 .fi-rr-graduation-cap:before{content:"\e8e9"}
 .fi-rr-home:before{content:"\e9d2"}
+.fi-rr-hourglass:before{content:"\e9f2"}
 .fi-rr-hourglass-end:before{content:"\e9f3"}
+.fi-rr-info:before{content:"\ea4f"}
+.fi-rr-leave:before{content:"\eb19"}
+.fi-rr-link:before{content:"\eb4e"}
 .fi-rr-lock:before{content:"\eb79"}
 .fi-rr-marker:before{content:"\ebce"}
 .fi-rr-mobile-notch:before{content:"\ec53"}
@@ -38,6 +48,7 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-people:before{content:"\edb2"}
 .fi-rr-phone-call:before{content:"\ee13"}
 .fi-rr-picture:before{content:"\ee34"}
+.fi-rr-plane-departure:before{content:"\ee56"}
 .fi-rr-plus:before{content:"\ee7f"}
 .fi-rr-q:before{content:"\eeee"}
 .fi-rr-rank:before{content:"\ef1d"}
@@ -49,6 +60,7 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-staff:before{content:"\f19e"}
 .fi-rr-stethoscope:before{content:"\f1c3"}
 .fi-rr-tap:before{content:"\f24c"}
+.fi-rr-time-past:before{content:"\f2b3"}
 .fi-rr-trash:before{content:"\f31c"}
 .fi-rr-umbrella-beach:before{content:"\f388"}
 .fi-rr-up:before{content:"\f395"}
@@ -168,8 +180,8 @@ section{margin-bottom:14px}
 .search input{flex:1;border:0;outline:0;background:transparent;font-size:16px;min-width:0}
 .search .fi{opacity:.6}
 /* tab bar */
-.tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 14px);display:flex;gap:2px;padding:6px;border-radius:999px;width:min(440px,calc(100% - 32px))}
-.tabs button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:999px;color:var(--muted);font-size:11px;font-weight:650;cursor:pointer;transition:all .2s}
+.tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 14px);display:flex;gap:2px;padding:6px;border-radius:999px;width:min(470px,calc(100% - 24px))}
+.tabs button{flex:1;min-width:0;white-space:nowrap;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:999px;color:var(--muted);font-size:10.5px;font-weight:650;cursor:pointer;transition:all .2s}
 .tabs .fi{font-size:20px}
 .tabs button.on{color:var(--text);background:var(--glass-2);box-shadow:inset 0 1px 0 var(--hi)}
 .fab{position:fixed;z-index:6;right:max(18px,calc(50% - 262px));bottom:calc(var(--bottom) + 92px);width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.35);cursor:pointer;
@@ -234,6 +246,19 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
 .gate p{color:var(--muted);margin:0 0 6px;line-height:1.5}
 .credit{text-align:center;font-size:11px;color:var(--faint);margin-top:22px}
 .credit a{color:inherit}
+/* leave */
+.cta{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-bottom:14px}
+.cta .ic{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:19px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--violet))}
+.cta b{display:block;font-size:15.5px}.cta span{font-size:13px;color:var(--muted)}
+.days{font-size:13px;color:var(--muted);margin:-4px 4px 12px}
+.hist{display:flex;gap:12px;padding:11px 4px;align-items:flex-start}
+.hist+.hist{border-top:1px solid var(--track)}
+.hist .hi{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:15px}
+.hist .m{flex:1;min-width:0}.hist .t{font-weight:650;font-size:14px}.hist .d{font-size:12.5px;color:var(--muted);margin-top:2px}
+.hist .s{font-size:11.5px;font-weight:700;flex:none;margin-top:2px}
+.summary{display:flex;gap:8px;margin:10px 0 4px}
+.summary div{flex:1;padding:11px;border-radius:var(--r-sm);background:var(--glass-2);border:1px solid var(--stroke);text-align:center}
+.summary b{display:block;font-size:19px}.summary span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--glass-2);padding:2px 7px;border-radius:7px}
 </style>
 </head>
@@ -251,6 +276,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gl
 <nav class="tabs glass hidden" id="tabs">
   <button data-tab="home" class="on"><i class="fi fi-rr-home"></i>Status</button>
   <button data-tab="off"><i class="fi fi-rr-calendar-clock"></i>Off parade</button>
+  <button data-tab="leave"><i class="fi fi-rr-plane-departure"></i>Leave</button>
   <button data-tab="staff"><i class="fi fi-rr-users"></i>Staff</button>
   <button data-tab="posts"><i class="fi fi-rr-hourglass-end"></i>Postings</button>
 </nav>
@@ -278,6 +304,8 @@ const CAT = {
 const catOf = (c) => CAT[c] || {label:c, color:'var(--blue)', icon:'calendar'};
 const FIELD_LABELS = {rank:'Rank',name:'Name',dhivehi:'Name (Dhivehi)',unit:'Unit',dept:'Department',appt:'Appointment',
   postedto:'Posted to',duration:'Duration',posted:'Posted date',postout:'Post out date',remarks:'Remarks',phone:'Phone'};
+const PLAN_ST = {PENDING:{label:'Waiting for CO',color:'var(--amber)',icon:'hourglass'}, APPROVED:{label:'Approved',color:'var(--green)',icon:'badge-check'},
+  REJECTED:{label:'Not approved',color:'var(--red)',icon:'cross-circle'}};
 const OFFICERS = ['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT'], WOS = ['CWO','WO 4','WO 3','WO 2','WO 1'];
 
 let D = null, tab = 'home', offSeg = 'today', query = '', busy = false;
@@ -395,8 +423,8 @@ function render() {
   $('#tabs').classList.remove('hidden');
   $('#subtitle').textContent = fmt(D.today, {weekday:'short',day:'numeric',month:'short',year:'numeric'}) + ' · updated ' + D.updated;
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-  $('#fab').classList.toggle('hidden', !isEditor() || tab === 'posts');
-  const html = {home: homeView, off: offView, staff: staffView, posts: postsView}[tab]();
+  $('#fab').classList.toggle('hidden', tab === 'posts' || (!isEditor() && !(tab === 'leave' && D.me.sn)));
+  const html = {home: homeView, off: offView, leave: leaveView, staff: staffView, posts: postsView}[tab]();
   const keepFocus = tab === 'staff' && document.activeElement && document.activeElement.id === 'q';
   const pos = keepFocus ? document.activeElement.selectionStart : 0;
   $('#main').innerHTML = `<div class="${keepFocus ? '' : 'view'}">${html}</div>`;
@@ -466,6 +494,9 @@ function homeView() {
     <div class="glass tap" data-group="wos"><b>${D.ranks.wos}</b><span>Warrant</span></div>
     <div class="glass tap" data-group="enlisted"><b>${D.ranks.enlisted}</b><span>Enlisted</span></div>
   </div>
+  ${D.me.approver && pendingPlans().length ? `<section class="glass alert tap" data-tab-go="leave" style="margin-top:14px">
+    <div class="ic" style="background:${tint('var(--blue)', 22)};color:var(--blue)">${ic('plane-departure')}</div>
+    <div style="flex:1"><b>${pendingPlans().length} leave request${pendingPlans().length === 1 ? '' : 's'} waiting</b><span>Tap to approve or reject</span></div>${arrow}</section>` : ''}
   ${overdue || soon ? `<section class="glass alert tap" data-tab-go="posts" style="margin-top:14px">
     <div class="ic" style="background:${tint('var(--amber)', 22)};color:var(--amber)">${ic('hourglass-end')}</div>
     <div style="flex:1"><b>${overdue} posting${overdue === 1 ? '' : 's'} overdue</b><span>${soon} due in the next 90 days</span></div>${arrow}</section>` : ''}
@@ -527,6 +558,8 @@ function bind(root) {
   root.querySelectorAll('[data-sn]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => personSheet(el.dataset.sn)); });
   root.querySelectorAll('[data-entry]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => entrySheet(Number(el.dataset.entry))); });
   root.querySelectorAll('[data-group]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => listSheet(el.dataset.group)); });
+  root.querySelectorAll('[data-plan]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => planSheet(Number(el.dataset.plan))); });
+  root.querySelectorAll('[data-act]').forEach((el) => el.onclick = () => { haptic('tap'); ({plan: () => planForm(), link: linkForm})[el.dataset.act](); });
   root.querySelectorAll('[data-tab-go]').forEach((el) => el.onclick = () => switchTab(el.dataset.tabGo));
 }
 
@@ -583,6 +616,7 @@ function personSheet(sn) {
       ${k ? `${ic(k.icon)}<span>${esc(k.label)} · ${offLine(s.off)}</span>` : `${ic('check-circle')}<span>On parade</span>`}</div>
     <div class="kv">${kv('building', 'Department', s.dept)}${kv('briefcase', 'Appointment', s.appt)}${kv('shield-check', 'Unit', s.unit)}${kv('marker', 'Posted to', s.postedTo)}
       ${kv('calendar', 'Posted', fmtY(s.posted))}${kv('hourglass-end', overdue ? 'Post out · overdue' : 'Post out', fmtY(s.postout))}${kv('clock', 'Duration', s.duration)}${kv('phone-call', 'Phone', s.phone)}${kv('comment-alt', 'Remarks', s.remarks, true)}</div>
+    ${historyBlock(s.sn)}
     ${isEditor() ? `<div class="actions">
       ${s.off ? `<button class="btn" id="aBack">${ic('check')}Back on parade</button>` : `<button class="btn" id="aOff">${ic('calendar-clock')}Mark off parade</button>`}
       <button class="btn ghost" id="aEdit">${ic('pencil')}Edit details</button>
@@ -631,6 +665,123 @@ function entrySheet(id) {
     <div class="actions">${isEditor() ? `${!e.start || e.start <= D.today ? `<button class="btn" id="eBack">${ic('check')}Back on parade today</button>` : ''}
       <button class="btn ghost red" id="eCancel">${ic('trash')}Delete this entry</button>` : ''}
       <button class="btn ghost" id="eWho">${ic('user')}View person</button></div>`;
+}
+
+// ---------- leave plans ----------
+const pendingPlans = () => D.plans.filter((p) => p.status === 'PENDING').sort((a, b) => (a.start < b.start ? -1 : 1));
+const daysIncl = (a, b) => days(a, b) + 1;
+const canTouchPlan = (p) => isEditor() || (D.me.sn && p.sn === D.me.sn);
+function planBadge(p) { const k = PLAN_ST[p.status] || {label:p.status, color:'var(--faint)', icon:'info'}; return `<span class="badge" style="background:${tint(k.color, 20)};color:${k.color}">${ic(k.icon)}${k.label}</span>`; }
+function planRow(p) {
+  const s = D.staff.find((x) => x.sn === p.sn) || p;
+  return `<div class="row" data-plan="${p.id}">${avatar(s, (PLAN_ST[p.status] || {}).color)}
+    <div class="m"><div class="nm">${esc(p.rank)} ${esc(p.name)}</div><div class="ds">${fmt(p.start)} → ${fmt(p.end)} · ${p.days} day${p.days === 1 ? '' : 's'}${p.note ? ' · ' + esc(p.note) : ''}</div></div>${planBadge(p)}</div>`;
+}
+
+function leaveView() {
+  const me = D.me.sn ? D.staff.find((s) => s.sn === D.me.sn) : null;
+  const live = D.plans.filter((p) => p.end >= D.today);
+  const mine = D.plans.filter((p) => p.sn === D.me.sn || p.mine).sort((a, b) => (a.start < b.start ? 1 : -1));
+  const pending = pendingPlans();
+  const approved = live.filter((p) => p.status === 'APPROVED').sort((a, b) => (a.start < b.start ? -1 : 1));
+  const list = (title, arr, empty) => `<div class="label">${title}${arr.length ? ' · ' + arr.length : ''}</div><section class="glass list">${arr.length ? arr.map(planRow).join('') : `<div class="empty" style="padding:18px">${empty}</div>`}</section>`;
+  return `${me || isEditor() ? `<section class="glass cta tap" data-act="plan"><div class="ic">${ic('plane-departure')}</div>
+      <div style="flex:1"><b>Plan ${me && !isEditor() ? 'my' : 'a'} leave</b><span>Pick the dates and send them to the CO</span></div>${ic('angle-small-right')}</section>`
+    : `<section class="glass cta tap" data-act="link"><div class="ic">${ic('link')}</div>
+      <div style="flex:1"><b>Link your profile</b><span>Choose your name once to plan your own leave</span></div>${ic('angle-small-right')}</section>`}
+    ${D.me.approver ? list('Waiting for your approval', pending, 'No requests waiting') : ''}
+    ${me || mine.length ? list(me ? 'My leave plans' : 'Plans I made', mine, 'No leave planned yet') : ''}
+    ${list('Approved upcoming leave', approved, 'Nothing approved yet')}
+    ${!D.me.approver ? list('Waiting for the CO', pending, 'Nothing waiting') : ''}`;
+}
+
+function planSheet(id) {
+  const p = D.plans.find((x) => x.id === id);
+  if (!p) return head('Plan closed') + `<div class="empty">${ic('calendar-xmark')}This leave plan was cancelled</div>`;
+  const k = PLAN_ST[p.status] || {label:p.status, color:'var(--faint)', icon:'info'};
+  const started = p.start <= D.today;
+  const canDecide = D.me.approver && p.status === 'PENDING';
+  const canChange = canTouchPlan(p) && (p.status === 'PENDING' || (p.status === 'APPROVED' && !started));
+  setTimeout(() => {
+    if ($('#pWho')) $('#pWho').onclick = () => push(() => personSheet(p.sn));
+    if ($('#pYes')) $('#pYes').onclick = () => edit('decidePlan', {id, decision:'APPROVED', note: $('#pNote').value.trim()}, 'Leave approved');
+    if ($('#pNo')) $('#pNo').onclick = () => edit('decidePlan', {id, decision:'REJECTED', note: $('#pNote').value.trim()}, 'Leave not approved');
+    if ($('#pEdit')) $('#pEdit').onclick = () => planForm(p);
+    if ($('#pCancel')) $('#pCancel').onclick = () => confirmThen('Cancel this leave plan?', () => edit('cancelPlan', {id}, 'Leave plan cancelled'));
+  }, 0);
+  return head(`${esc(p.rank)} ${esc(p.name)}`, `Leave plan #${p.id}`) + `
+    <div class="status" style="background:${tint(k.color, 18)};color:${k.color}">${ic(k.icon)}<span>${k.label}</span></div>
+    <div class="kv">${kv('calendar', 'From', fmtY(p.start))}${kv('calendar-check', 'To', fmtY(p.end))}${kv('clock', 'Days', String(p.days))}${kv('user', 'Requested by', p.by)}
+      ${kv('comment-alt', 'Note', p.note, true)}${p.decidedBy ? kv('badge-check', p.status === 'APPROVED' ? 'Approved by' : 'Decided by', p.decidedBy + (p.decidedAt ? ' · ' + fmtY(p.decidedAt) : '')) : ''}
+      ${kv('comment-alt', 'CO note', p.decisionNote, true)}</div>
+    ${canDecide ? `<div class="field"><label>Note to the person (optional)</label><input class="inp" id="pNote" maxlength="120" placeholder="e.g. Approved, enjoy"></div>` : ''}
+    <div class="actions">
+      ${canDecide ? `<button class="btn" id="pYes">${ic('check')}Approve</button><button class="btn ghost red" id="pNo">${ic('cross-circle')}Don't approve</button>` : ''}
+      ${canChange ? `<button class="btn ${canDecide ? 'ghost' : ''}" id="pEdit">${ic('pencil')}Change dates</button>` : ''}
+      ${canChange ? `<button class="btn ghost red" id="pCancel">${ic('calendar-xmark')}Cancel plan</button>` : ''}
+      <button class="btn ghost" id="pWho">${ic('user')}View person</button></div>
+    ${p.status === 'APPROVED' && canChange ? '<div class="days" style="margin-top:12px;text-align:center">Changing approved dates sends them to the CO again.</div>' : ''}`;
+}
+
+function planForm(p) {
+  const self = !isEditor();
+  const who = p ? p.sn : (self ? D.me.sn : '');
+  const opts = D.staff.map((s) => `<option value="${esc(s.sn)}" ${s.sn === who ? 'selected' : ''}>${esc(s.rank)} ${esc(s.name)} · ${esc(s.sn)}</option>`).join('');
+  const person = D.staff.find((s) => s.sn === who);
+  const min = isEditor() ? '' : `min="${D.today}"`;
+  form(head(p ? 'Change leave dates' : 'Plan leave', p && p.status === 'APPROVED' ? 'The CO will need to approve the new dates' : 'The CO approves it in this app') + `
+    ${self || p ? `<div class="field"><label>Person</label><div class="inp" style="opacity:.85">${person ? esc(person.rank + ' ' + person.name) : esc(who)}</div></div>`
+      : `<div class="field"><label>Person</label><select class="inp" id="lSn"><option value="">Choose…</option>${opts}</select></div>`}
+    <div class="two"><div class="field"><label>From</label><input class="inp" type="date" id="lS" ${min} value="${p ? p.start : ''}"></div>
+      <div class="field"><label>To</label><input class="inp" type="date" id="lE" ${min} value="${p ? p.end : ''}"></div></div>
+    <div class="days" id="lDays">${p ? p.days + ' days' : 'Pick both dates'}</div>
+    <div class="field"><label>Where / note (optional)</label><input class="inp" id="lN" maxlength="120" placeholder="e.g. Addu, family visit" value="${p ? esc(p.note) : ''}"></div>
+    <button class="btn" id="lGo">${ic('paper-plane')}${p ? 'Save new dates' : 'Send to CO'}</button>`, () => {
+    const upd = () => { const a = $('#lS').value, b = $('#lE').value;
+      if (a && !$('#lE').value) $('#lE').min = a;
+      $('#lDays').textContent = a && b ? (b < a ? '“To” is before “From”' : `${daysIncl(a, b)} day${daysIncl(a, b) === 1 ? '' : 's'}`) : 'Pick both dates'; };
+    $('#lS').onchange = upd; $('#lE').onchange = upd;
+    $('#lGo').onclick = () => {
+      const f = {start: $('#lS').value, end: $('#lE').value, note: $('#lN').value.trim()};
+      if (!f.start || !f.end) return toast('Pick both dates', true);
+      if (f.end < f.start) return toast('“To” is before “From”', true);
+      if (p) edit('editPlan', Object.assign({id: p.id}, f));
+      else { f.sn = self ? D.me.sn : $('#lSn').value; if (!f.sn) return toast('Choose a person', true); edit('planLeave', f); }
+    };
+  });
+}
+
+function linkForm() {
+  const free = D.staff.filter((s) => !s.linked);
+  form(head('Who are you?', 'Links your Telegram to your profile, once') + `
+    <div class="field"><label>Your name</label><select class="inp" id="kSn"><option value="">Choose…</option>${free.map((s) => `<option value="${esc(s.sn)}">${esc(s.rank)} ${esc(s.name)} · ${esc(s.sn)}</option>`).join('')}</select></div>
+    <div class="days">Pick carefully. Only an editor can change it later.</div>
+    <button class="btn" id="kGo">${ic('link')}This is me</button>`, () => {
+    $('#kGo').onclick = () => { const sn = $('#kSn').value; if (!sn) return toast('Choose your name', true);
+      const s = D.staff.find((x) => x.sn === sn);
+      confirmThen(`Are you ${s.rank} ${s.name}?`, () => edit('linkMe', {sn}, 'Profile linked')); };
+  });
+}
+
+function historyBlock(sn) {
+  const h = D.history.filter((x) => x.sn === sn).sort((a, b) => ((a.start || '') < (b.start || '') ? 1 : -1));
+  const plans = D.plans.filter((p) => p.sn === sn && p.status !== 'APPROVED');
+  const year = D.today.slice(0, 4);
+  const dayCount = (x) => x.start && x.end ? daysIncl(x.start, x.end) : 0;
+  const leaveYear = h.filter((x) => x.cat === 'LEAVE' && x.start && x.start.slice(0, 4) === year);
+  const taken = leaveYear.filter((x) => x.start <= D.today).reduce((n, x) => n + (x.end ? daysIncl(x.start, x.end < D.today ? x.end : D.today) : daysIncl(x.start, D.today)), 0);
+  const planned = h.filter((x) => x.cat === 'LEAVE' && x.start > D.today && x.state === 'ACTIVE').reduce((n, x) => n + dayCount(x), 0);
+  const when = (x) => !x.start || x.start <= D.today ? (!x.end || x.end >= D.today) && x.state === 'ACTIVE' ? ['Now', 'var(--blue)'] : ['Done', 'var(--faint)'] : ['Upcoming', 'var(--green)'];
+  const rows = plans.map((p) => { const k = PLAN_ST[p.status];
+      return `<div class="hist tap" data-plan="${p.id}"><div class="hi" style="background:${tint(k.color, 20)};color:${k.color}">${ic('plane-departure')}</div>
+        <div class="m"><div class="t">Leave plan · ${k.label}</div><div class="d">${fmtY(p.start)} → ${fmtY(p.end)} · ${p.days} days${p.note ? ' · ' + esc(p.note) : ''}</div></div></div>`; })
+    .concat(h.map((x) => { const k = catOf(x.cat), w = when(x);
+      return `<div class="hist"><div class="hi" style="background:${tint(k.color, 20)};color:${k.color}">${ic(k.icon)}</div>
+        <div class="m"><div class="t">${esc(k.label)}</div><div class="d">${x.start ? fmtY(x.start) : '…'} → ${x.end ? fmtY(x.end) : 'open'}${dayCount(x) ? ` · ${dayCount(x)} day${dayCount(x) === 1 ? '' : 's'}` : ''}${x.details ? ' · ' + esc(x.details) : ''}</div></div>
+        <span class="s" style="color:${w[1]}">${w[0]}</span></div>`; }));
+  return `<div class="label" style="margin-top:6px">${ic('time-past')}Leave & duty history</div>
+    <div class="summary"><div><b>${taken}</b><span>Leave days ${year}</span></div><div><b>${planned}</b><span>Planned</span></div><div><b>${h.length}</b><span>Records</span></div></div>
+    <section class="glass card" style="padding:6px 14px;margin-top:10px">${rows.length ? rows.join('') : `<div class="empty" style="padding:18px">${ic('calendar')}No records yet</div>`}</section>`;
 }
 
 function confirmThen(msg, fn) {
@@ -719,7 +870,7 @@ function toast(msg, bad) {
 function switchTab(t) { tab = t; haptic('tap'); window.scrollTo({top: 0}); render(); }
 
 document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
-$('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : offForm(''); };
+$('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : tab === 'leave' ? planForm() : offForm(''); };
 $('#scrim').onclick = closeSheet;
 $('#refresh').onclick = () => { haptic('tap'); load(true); };
 
@@ -729,14 +880,16 @@ function demoApi(action, f) {
   if (!window.__demo) {
     const st = (sn, rank, name, dept, appt, posted, postout, remarks = '') => ({sn, rank, name, dhivehi:'', unit:'U1', dept, appt, postedTo:'', duration:'1 Yr', posted, postout, remarks, phone:'', off:null, photo:''});
     window.__demo = {
-      me:{id:1, name:'Demo', role:'editor'}, today, updated:'09:41', photos:{},
+      me:{id:1, name:'Demo', role:'editor', sn:'1004', approver:true}, today, updated:'09:41', photos:{}, linked:{'1004':1},
+      plans:[{id:1,sn:'1008',start:add(10),end:add(16),note:'Addu',status:'PENDING',by:'Ali Riyaz'},{id:2,sn:'1004',start:add(30),end:add(34),note:'Family',status:'APPROVED',by:'Demo',decidedBy:'CO',decidedAt:today,decisionNote:'Enjoy',offId:50}],
+      past:[{id:90,sn:'1004',cat:'LEAVE',start:add(-200),end:add(-190),details:'Malé',state:'ENDED'},{id:91,sn:'1004',cat:'MEDICAL',start:add(-60),end:add(-58),details:'',state:'ENDED'},{id:92,sn:'1008',cat:'COURSE',start:add(-90),end:add(-70),details:'Instructor course',state:'ENDED'}],
       staff:[st('1001','LTC','Hassan Ali','CMD GP','CO',add(-100),add(600)), st('1002','SM','Ibrahim Zahir','CMD GP','SEL',add(-700),add(-12),'To be posted out'),
         st('1003','CPT','Ahmed Shifau','HQ','XO',add(-120),add(240)), st('1004','CPL','Mariyam Leena','HQ','Admin',add(-500),add(40)),
         st('1005','MAJ','Moosa Rasheed','TAC','CC',add(-130),add(230)), st('1006','FLT','Aishath Rifa','TAC','CI',add(-400),add(-35)),
         st('1007','SFC','Yoosuf Naseem','TAC','HOD - Tac',add(-600),add(-230),'Extension pending'), st('1008','SFC','Ali Riyaz','WPN','HOD - Wpn',add(-110),add(250)),
         st('1009','SSGT','Hussain Faiz','WPN','Instructor',add(-300),add(70)), st('1010','1SG','Fathimath Nisha','DI','Coy 1SG',add(-560),add(-190))],
       offs:[{id:1,sn:'1010',cat:'LEAVE',start:add(-7),end:add(9),details:'India'},{id:2,sn:'1005',cat:'TDY',start:'',end:'',details:'Recruit batch'},
-        {id:3,sn:'1003',cat:'TDY',start:'',end:'',details:'Recruit batch'},{id:4,sn:'1009',cat:'LEAVE',start:add(3),end:add(8),details:'Addu'}],
+        {id:3,sn:'1003',cat:'TDY',start:'',end:'',details:'Recruit batch'},{id:4,sn:'1009',cat:'LEAVE',start:add(3),end:add(8),details:'Addu'},{id:50,sn:'1004',cat:'LEAVE',start:add(30),end:add(34),details:'Leave plan #2 · Family'}],
       next:5,
     };
   }
@@ -745,6 +898,13 @@ function demoApi(action, f) {
   if (action === 'photos') return Promise.resolve({ok:true, photos:Object.fromEntries((f.sns || []).filter((sn) => W.photos[sn]).map((sn) => [sn, W.photos[sn]]))});
   if (action === 'setPhoto') { const v = String(Date.now()); W.photos[f.sn] = {v, data:f.data}; person(f.sn).photo = v; msg = 'Photo saved'; }
   if (action === 'removePhoto') { delete W.photos[f.sn]; person(f.sn).photo = ''; msg = 'Photo removed'; }
+  const P = (id) => W.plans.find((x) => x.id === id), dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+  if (action === 'linkMe') { W.linked[f.sn] = 1; W.me.sn = f.sn; msg = 'Profile linked'; }
+  if (action === 'planLeave') { W.plans.push({id:W.next++, sn:f.sn, start:f.start, end:f.end, note:f.note, status:'PENDING', by:W.me.name}); msg = 'Sent to the CO'; }
+  if (action === 'editPlan') { const x = P(f.id); if (x.offId) W.offs = W.offs.filter((o) => o.id !== x.offId); Object.assign(x, {start:f.start, end:f.end, note:f.note, status:'PENDING', decidedBy:'', decisionNote:'', offId:0}); msg = 'Leave plan updated'; }
+  if (action === 'cancelPlan') { const x = P(f.id); if (x.offId) W.offs = W.offs.filter((o) => o.id !== x.offId); W.plans = W.plans.filter((y) => y !== x); msg = 'Cancelled'; }
+  if (action === 'decidePlan') { const x = P(f.id); x.status = f.decision; x.decidedBy = 'CO'; x.decidedAt = today; x.decisionNote = f.note;
+    if (f.decision === 'APPROVED') { x.offId = W.next++; W.offs.push({id:x.offId, sn:x.sn, cat:'LEAVE', start:x.start, end:x.end, details:'Leave plan #' + x.id}); } msg = f.decision === 'APPROVED' ? 'Leave approved' : 'Not approved'; }
   if (action === 'addOff') { const p = person(f.sn); W.offs.push({id:W.next++, sn:f.sn, cat:f.cat, start:f.start || today, end:f.end, details:f.details}); msg = `${CAT[f.cat].label} added for ${p.rank} ${p.name}`; }
   if (action === 'back') { W.offs = W.offs.filter((o) => !(o.sn === f.sn && (!o.start || o.start <= today))); msg = 'Back on parade'; }
   if (action === 'cancel') { W.offs = W.offs.filter((o) => o.id !== f.id); msg = 'Entry deleted'; }
@@ -755,7 +915,9 @@ function demoApi(action, f) {
   const valid = W.offs.filter((o) => person(o.sn));
   const active = valid.filter((o) => (!o.start || o.start <= today) && (!o.end || o.end >= today)).map(entry);
   const upcoming = valid.filter((o) => o.start > today).map(entry);
-  W.staff.forEach((s) => s.off = active.find((a) => a.sn === s.sn) || null);
+  W.staff.forEach((s) => { s.off = active.find((a) => a.sn === s.sn) || null; s.linked = !!W.linked[s.sn]; });
+  W.plans.forEach((x) => { const p = person(x.sn) || {}; Object.assign(x, {rank:p.rank, name:p.name, days:dd(x.start, x.end), mine:x.sn === W.me.sn}); });
+  const history = W.past.concat(valid.map((o) => Object.assign({state:'ACTIVE'}, o)));
   const groups = [{name:'HEADQUARTERS', depts:['CMD GP','HQ']}, {name:'DEPARTMENTS', depts:['TAC','WPN','PT','SWM','DI']}];
   const known = groups.flatMap((g) => g.depts), extra = [...new Set(W.staff.map((s) => s.dept))].filter((d) => !known.includes(d));
   if (extra.length) groups.push({name:'ATTACHMENTS', depts:extra});
@@ -766,7 +928,7 @@ function demoApi(action, f) {
     groups:groups.map((g) => ({name:g.name, rows:g.depts.map((d) => ({dept:d, posted:W.staff.filter((s) => s.dept === d).length, off:W.staff.filter((s) => s.dept === d && s.off).length}))})),
     ranks:{officers:W.staff.filter((s) => OFFICERS.includes(s.rank)).length, wos:W.staff.filter((s) => WOS.includes(s.rank)).length, enlisted:W.staff.filter((s) => !OFFICERS.includes(s.rank) && !WOS.includes(s.rank)).length},
     rankList:['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT','CWO','WO 4','WO 3','WO 2','WO 1','CSM','SM','1SG','SFC','SSGT','SGT','CPL','LCPL','PTE'],
-    fields:FIELD_LABELS, staff:W.staff, active, upcoming,
+    fields:FIELD_LABELS, staff:W.staff, active, upcoming, plans:W.plans, history,
   }));
   return new Promise((r) => setTimeout(() => r(action === 'load' ? {ok:true, data} : {ok:true, message:msg, data}), 300));
 }
