@@ -254,7 +254,10 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
 .credit a{color:inherit}
 /* alert status */
 :root{--al-red:#e5484d;--al-amber:#f08c00;--al-yellow:#f5c400;--al-blue:#3b6fe0;--al-green:#2fa36b}
-.alertb{width:42px;height:42px;border-radius:50%;border:0;padding:0;cursor:pointer;flex:none;display:grid;place-items:center;
+.alertwrap{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;padding:0;background:none;cursor:pointer;flex:none;color:var(--muted)}
+.alertl{font-size:9.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap;line-height:1}
+.alertwrap:active .alertb{transform:scale(.94)}
+.alertb{width:38px;height:38px;border-radius:50%;border:0;padding:0;cursor:pointer;flex:none;display:grid;place-items:center;transition:transform .15s;
   font-size:19px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;background:var(--al);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--al) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px -6px var(--al)}
 .alertb.yellow,.abig.yellow{color:#3a2e00}
@@ -302,7 +305,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gl
   <header>
     <img class="logo" src="logo.webp" alt="MCTS" width="48" height="48">
     <div class="t"><h1>MCTS STATUS</h1><div class="sub" id="subtitle">Loading…</div></div>
-    <button class="alertb hidden" id="alertBtn" aria-label="Alert status"></button>
+    <button class="alertwrap hidden" id="alertBtn" aria-label="Alert status"><span class="alertb" id="alertDot"></span><span class="alertl">Tap to view</span></button>
     <button class="iconbtn" id="refresh" aria-label="Refresh"><i class="fi fi-rr-refresh"></i></button>
   </header>
   <main id="main"><div class="sk"></div><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></main>
@@ -329,7 +332,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '16';
+const APP_VERSION = '17';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -740,11 +743,12 @@ function entrySheet(id) {
 const AL_VAR = {red:'var(--al-red)', amber:'var(--al-amber)', yellow:'var(--al-yellow)', blue:'var(--al-blue)', green:'var(--al-green)'};
 const alertOf = (code) => (D.alertLevels || []).find((l) => l.code === code) || {code, label: code, color: 'green', num: ''};
 function drawAlertBadge() {
-  const b = $('#alertBtn');
-  if (!D || !D.alert) return b.classList.add('hidden');
+  const w = $('#alertBtn'), b = $('#alertDot');
+  if (!D || !D.alert) return w.classList.add('hidden');
   const l = alertOf(D.alert.code);
+  w.classList.remove('hidden');
   b.className = 'alertb ' + l.color; b.style.setProperty('--al', AL_VAR[l.color]);
-  b.textContent = l.num; b.setAttribute('aria-label', 'Alert status: ' + l.label);
+  b.textContent = l.num; w.setAttribute('aria-label', 'Alert status: ' + l.label + '. Tap to view instructions');
 }
 const AIMG = {};
 async function alertImage(code) {
