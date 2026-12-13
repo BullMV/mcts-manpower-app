@@ -5,6 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>MCTS Manpower</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://cdn-uicons.flaticon.com" crossorigin>
+<style>
+/* UIcons by Flaticon (https://www.flaticon.com/uicons) — only the icons this app uses */
+@font-face { font-family: "uicons-regular-rounded"; src: url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.woff2") format("woff2"), url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.woff") format("woff"), url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.eot#iefix") format("embedded-opentype"); font-display: swap; }
+i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:before, span[class*="fi-rr-"]:before { font-family: uicons-regular-rounded !important; font-style: normal; font-weight: normal !important; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.fi-rr-angle-small-right:before{content:"\e092"}
+.fi-rr-arrow-left:before{content:"\e0e6"}
+.fi-rr-arrow-up-right-from-square:before{content:"\e10a"}
+.fi-rr-ban:before{content:"\e17d"}
+.fi-rr-briefcase:before{content:"\e2af"}
+.fi-rr-building:before{content:"\e2d5"}
+.fi-rr-calendar:before{content:"\e30c"}
+.fi-rr-calendar-clock:before{content:"\e312"}
+.fi-rr-camera:before{content:"\e330"}
+.fi-rr-cat:before{content:"\e38a"}
+.fi-rr-check:before{content:"\e3d7"}
+.fi-rr-check-circle:before{content:"\e3d8"}
+.fi-rr-clock:before{content:"\e46f"}
+.fi-rr-comment-alt:before{content:"\e4e6"}
+.fi-rr-compass-alt:before{content:"\e50f"}
+.fi-rr-exclamation:before{content:"\e717"}
+.fi-rr-graduation-cap:before{content:"\e8e9"}
+.fi-rr-home:before{content:"\e9d2"}
+.fi-rr-hourglass-end:before{content:"\e9f3"}
+.fi-rr-lock:before{content:"\eb79"}
+.fi-rr-marker:before{content:"\ebce"}
+.fi-rr-mobile-notch:before{content:"\ec53"}
+.fi-rr-open:before{content:"\ed32"}
+.fi-rr-paper-plane:before{content:"\ed67"}
+.fi-rr-pencil:before{content:"\edaa"}
+.fi-rr-people:before{content:"\edb2"}
+.fi-rr-phone-call:before{content:"\ee13"}
+.fi-rr-picture:before{content:"\ee34"}
+.fi-rr-plus:before{content:"\ee7f"}
+.fi-rr-q:before{content:"\eeee"}
+.fi-rr-rank:before{content:"\ef1d"}
+.fi-rr-refresh:before{content:"\ef4b"}
+.fi-rr-running:before{content:"\efbd"}
+.fi-rr-s:before{content:"\efc3"}
+.fi-rr-search:before{content:"\f015"}
+.fi-rr-shield-check:before{content:"\f04f"}
+.fi-rr-staff:before{content:"\f19e"}
+.fi-rr-stethoscope:before{content:"\f1c3"}
+.fi-rr-tap:before{content:"\f24c"}
+.fi-rr-trash:before{content:"\f31c"}
+.fi-rr-umbrella-beach:before{content:"\f388"}
+.fi-rr-up:before{content:"\f395"}
+.fi-rr-user:before{content:"\f3a9"}
+.fi-rr-user-add:before{content:"\f3aa"}
+.fi-rr-user-slash:before{content:"\f3f3"}
+.fi-rr-users:before{content:"\f404"}
+.fi{display:inline-flex;line-height:1}
+.fi:before{line-height:1}
+</style>
 <style>
 :root{
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;
@@ -17,13 +71,13 @@
   --base:#070a16;--text:#f4f6ff;--muted:rgba(226,232,255,.62);--faint:rgba(226,232,255,.38);
   --glass:rgba(255,255,255,.075);--glass-2:rgba(255,255,255,.12);--stroke:rgba(255,255,255,.14);
   --hi:rgba(255,255,255,.28);--shadow:rgba(0,0,0,.45);--track:rgba(255,255,255,.1);
-  --b1:#3b5bff;--b2:#9b3bff;--b3:#00c2a8;--b4:#ff4d8d;
+  --b1:#3b5bff;--b2:#9b3bff;--b3:#00c2a8;--b4:#ff4d8d;--sheet:rgba(22,26,46,.74);
 }
 :root[data-theme=light]{
-  --base:#eef1f8;--text:#0c1222;--muted:rgba(12,18,34,.6);--faint:rgba(12,18,34,.38);
+  --base:#eef1f8;--text:#0c1222;--muted:rgba(12,18,34,.6);--faint:rgba(12,18,34,.4);
   --glass:rgba(255,255,255,.5);--glass-2:rgba(255,255,255,.72);--stroke:rgba(255,255,255,.85);
   --hi:rgba(255,255,255,.95);--shadow:rgba(40,52,90,.14);--track:rgba(12,18,34,.08);
-  --b1:#8fb0ff;--b2:#d0a8ff;--b3:#7de3d1;--b4:#ffb3cf;
+  --b1:#8fb0ff;--b2:#d0a8ff;--b3:#7de3d1;--b4:#ffb3cf;--sheet:rgba(255,255,255,.8);
   --green:#10b981;--red:#e11d48;--amber:#d97706;--blue:#3b6cf6;--violet:#7c3aed;--cyan:#0891b2;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -45,6 +99,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   box-shadow:inset 0 1px 0 var(--hi),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 40px -12px var(--shadow)}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,0) 42%)}
+.tap{cursor:pointer;transition:transform .15s,background .15s}
+.tap:active{transform:scale(.97)}
 /* ---------- layout ---------- */
 .app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(var(--top) + 14px) 16px calc(var(--bottom) + 112px)}
 header{display:flex;align-items:center;gap:12px;margin:4px 2px 16px}
@@ -52,12 +108,12 @@ header .t{flex:1;min-width:0}
 h1{font-size:26px;font-weight:750;letter-spacing:-.02em;margin:0}
 .sub{color:var(--muted);font-size:13px;margin-top:2px}
 .iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid var(--stroke);background:var(--glass);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 var(--hi)}
-.iconbtn svg{width:20px;height:20px}
-.spin svg{animation:spin 0.9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 var(--hi);font-size:18px}
+.spin .fi{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 section{margin-bottom:14px}
 .card{padding:18px}
-.label{font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:20px 4px 10px}
+.label{font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:20px 4px 10px;display:flex;align-items:center;gap:7px}
+.hint{font-weight:500;text-transform:none;letter-spacing:0;margin-left:auto;font-size:11.5px}
 /* hero */
 .hero{display:flex;align-items:center;gap:18px;padding:20px}
 .ring{position:relative;width:132px;height:132px;flex:none}
@@ -65,74 +121,85 @@ section{margin-bottom:14px}
 .ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
 .ring .v b{display:block;font-size:30px;font-weight:780;letter-spacing:-.03em}
 .ring .v span{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-.stats{flex:1;display:grid;gap:10px}
-.stat{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-radius:var(--r-md);background:var(--glass-2);border:1px solid var(--stroke)}
-.stat span{color:var(--muted);font-size:13px}.stat b{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}
+.stats{flex:1;display:grid;gap:10px;min-width:0}
+.stat{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 14px;border-radius:var(--r-md);background:var(--glass-2);border:1px solid var(--stroke)}
+.stat span{color:var(--muted);font-size:13px;flex:1;white-space:nowrap}.stat b{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}
+.stat .fi-rr-angle-small-right,.alert .fi-rr-angle-small-right,.dept .fi-rr-angle-small-right{color:var(--faint);font-size:16px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
 /* chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600}
-.chip i{font-style:normal;font-weight:780;font-variant-numeric:tabular-nums}
+.chip .fi{font-size:15px}
+.chip i:last-child{font-style:normal;font-weight:780;font-variant-numeric:tabular-nums}
 /* dept rows */
-.dept{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:12px;padding:9px 2px}
+.dept{display:grid;grid-template-columns:70px 1fr auto 14px;align-items:center;gap:10px;padding:9px 2px;border-radius:12px}
 .dept+.dept{border-top:1px solid var(--track)}
 .dept .n{font-weight:650;font-size:14px}
 .bar{height:10px;border-radius:99px;background:var(--track);overflow:hidden}
 .bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.dept .c{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.dept .c{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
 .grp{font-size:11px;letter-spacing:.08em;color:var(--faint);font-weight:650;margin:12px 2px 2px}
 .grp:first-child{margin-top:0}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .trio .glass{padding:14px;text-align:center;border-radius:var(--r-md)}
 .trio b{display:block;font-size:22px;font-weight:760}.trio span{font-size:12px;color:var(--muted)}
-.alert{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer}
-.alert .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none}
+.alert{display:flex;align-items:center;gap:14px;padding:16px 18px}
+.alert .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:18px}
 .alert b{display:block;font-size:15px}.alert span{font-size:13px;color:var(--muted)}
 /* lists */
 .list{padding:6px}
-.row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--r-md);cursor:pointer;transition:background .15s}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-md);cursor:pointer;transition:background .15s}
 .row:active{background:var(--glass-2)}
-.av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:12px;font-weight:780;flex:none;letter-spacing:.02em;
+.av{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:12px;font-weight:780;flex:none;letter-spacing:.02em;overflow:hidden;
   background:var(--glass-2);border:1px solid var(--stroke);box-shadow:inset 0 1px 0 var(--hi)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
 .row .m{flex:1;min-width:0}
 .row .nm{font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .ds{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .row .rt{text-align:right;font-size:12px;color:var(--muted);flex:none}
-.badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
 .empty{padding:28px 16px;text-align:center;color:var(--muted)}
-.empty b{display:block;font-size:34px;margin-bottom:6px}
+.empty .fi{display:block;font-size:34px;margin-bottom:10px;opacity:.8}
 /* segmented + search */
 .seg{display:flex;padding:4px;border-radius:999px;gap:4px;margin-bottom:12px}
 .seg button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:999px;font-weight:650;font-size:14px;color:var(--muted);cursor:pointer}
 .seg button.on{background:var(--glass-2);color:var(--text);box-shadow:inset 0 1px 0 var(--hi),0 4px 14px -6px var(--shadow)}
 .search{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:999px;margin-bottom:12px}
-.search input{flex:1;border:0;outline:0;background:transparent;font-size:16px}
-.search svg{width:18px;height:18px;opacity:.6}
+.search input{flex:1;border:0;outline:0;background:transparent;font-size:16px;min-width:0}
+.search .fi{opacity:.6}
 /* tab bar */
 .tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 14px);display:flex;gap:2px;padding:6px;border-radius:999px;width:min(440px,calc(100% - 32px))}
-.tabs button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:999px;color:var(--muted);font-size:11px;font-weight:650;cursor:pointer;transition:all .2s}
-.tabs svg{width:22px;height:22px}
+.tabs button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:999px;color:var(--muted);font-size:11px;font-weight:650;cursor:pointer;transition:all .2s}
+.tabs .fi{font-size:20px}
 .tabs button.on{color:var(--text);background:var(--glass-2);box-shadow:inset 0 1px 0 var(--hi)}
 .fab{position:fixed;z-index:6;right:max(18px,calc(50% - 262px));bottom:calc(var(--bottom) + 92px);width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.35);cursor:pointer;
-  display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 30px -8px rgba(90,90,255,.6)}
-.fab svg{width:26px;height:26px}
+  display:grid;place-items:center;color:#fff;font-size:22px;background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 30px -8px rgba(90,90,255,.6)}
 /* sheet */
 .scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:88vh;overflow:auto;border-radius:30px 30px 0 0;
-  padding:10px 18px calc(var(--bottom) + 22px);transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.2,1)}
+  padding:10px 18px calc(var(--bottom) + 22px);transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.2,1);background:var(--sheet)}
 .sheet.on{transform:none}
-:root[data-theme=dark] .sheet{background:rgba(22,26,46,.72)}
-:root[data-theme=light] .sheet{background:rgba(255,255,255,.78)}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--faint);margin:2px auto 14px;opacity:.6}
 .sheet h2{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
 .sheet .sub{margin-bottom:16px}
+.shead{display:flex;align-items:center;gap:10px}
+.shead .t{flex:1;min-width:0}
+.back{width:36px;height:36px;border-radius:50%;border:1px solid var(--stroke);background:var(--glass-2);display:grid;place-items:center;cursor:pointer;flex:none;font-size:15px}
+.profile{display:flex;flex-direction:column;align-items:center;text-align:center;margin:4px 0 10px}
+.bigav{position:relative;width:112px;height:112px;margin-bottom:12px}
+.bigav .av{width:112px;height:112px;border-radius:36px;font-size:24px}
+.cam{position:absolute;right:-4px;bottom:-4px;width:38px;height:38px;border-radius:50%;border:2px solid var(--base);display:grid;place-items:center;cursor:pointer;color:#fff;font-size:16px;
+  background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:0 6px 16px -4px rgba(90,90,255,.6)}
+.profile h2{margin:0}
+.profile .sub{margin:3px 0 0}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
 .kv div{padding:11px 13px;border-radius:var(--r-sm);background:var(--glass-2);border:1px solid var(--stroke)}
-.kv span{display:block;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.kv span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
 .kv b{font-weight:600;font-size:14px;word-break:break-word}
 .kv .wide{grid-column:1/-1}
-.status{padding:13px 15px;border-radius:var(--r-md);font-weight:600;font-size:14px;margin:6px 0 14px}
+.status{display:flex;align-items:center;gap:9px;padding:13px 15px;border-radius:var(--r-md);font-weight:600;font-size:14px;margin:6px 0 14px}
+.status .fi{font-size:17px}
 /* forms */
 .field{margin-bottom:13px}
 .field label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:0 4px 6px;letter-spacing:.03em}
@@ -143,12 +210,13 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
   background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
-.pick button{border:1px solid var(--stroke);background:var(--glass-2);padding:9px 13px;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer}
+.pick button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--stroke);background:var(--glass-2);padding:9px 13px;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer}
 .pick button.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--blue),var(--violet))}
-.btn{width:100%;border:0;padding:15px;border-radius:var(--r-md);font-size:16px;font-weight:700;cursor:pointer;margin-top:6px;
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;padding:15px;border-radius:var(--r-md);font-size:16px;font-weight:700;cursor:pointer;margin-top:6px;
   color:#fff;background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 26px -10px rgba(90,90,255,.7)}
 .btn.ghost{color:var(--text);background:var(--glass-2);border:1px solid var(--stroke);box-shadow:inset 0 1px 0 var(--hi)}
 .btn.danger{background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 26px -10px rgba(225,29,72,.6)}
+.btn.red{color:var(--red)}
 .btn[disabled]{opacity:.55}
 .actions{display:grid;gap:9px;margin-top:8px}
 /* toast */
@@ -161,9 +229,11 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
 .view{animation:in .35s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateY(8px)}}
 .hidden{display:none!important}
 .gate{text-align:center;padding:40px 22px;margin-top:12vh}
-.gate b{display:block;font-size:44px;margin-bottom:10px}
+.gate .fi{display:block;font-size:44px;margin-bottom:14px}
 .gate h2{margin:0 0 8px}
 .gate p{color:var(--muted);margin:0 0 6px;line-height:1.5}
+.credit{text-align:center;font-size:11px;color:var(--faint);margin-top:22px}
+.credit a{color:inherit}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--glass-2);padding:2px 7px;border-radius:7px}
 </style>
 </head>
@@ -172,19 +242,20 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gl
 
 <div class="app">
   <header>
-    <div class="t"><h1 id="title">MCTS Manpower</h1><div class="sub" id="subtitle">Loading…</div></div>
-    <button class="iconbtn" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+    <div class="t"><h1>MCTS Manpower</h1><div class="sub" id="subtitle">Loading…</div></div>
+    <button class="iconbtn" id="refresh" aria-label="Refresh"><i class="fi fi-rr-refresh"></i></button>
   </header>
   <main id="main"><div class="sk"></div><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></main>
 </div>
 
 <nav class="tabs glass hidden" id="tabs">
-  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Status</button>
-  <button data-tab="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Off parade</button>
-  <button data-tab="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/></svg>Staff</button>
-  <button data-tab="posts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Postings</button>
+  <button data-tab="home" class="on"><i class="fi fi-rr-home"></i>Status</button>
+  <button data-tab="off"><i class="fi fi-rr-calendar-clock"></i>Off parade</button>
+  <button data-tab="staff"><i class="fi fi-rr-users"></i>Staff</button>
+  <button data-tab="posts"><i class="fi fi-rr-hourglass-end"></i>Postings</button>
 </nav>
-<button class="fab hidden" id="fab" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<button class="fab hidden" id="fab" aria-label="Add"><i class="fi fi-rr-plus"></i></button>
+<input type="file" id="photoInput" accept="image/*" class="hidden">
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet glass" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
@@ -198,17 +269,20 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 const tg = window.Telegram && window.Telegram.WebApp;
 const DEMO = new URLSearchParams(location.search).has('demo');
 const CAT = {
-  LEAVE:{label:'Leave',color:'var(--blue)',emoji:'🏖️'}, MEDICAL:{label:'Medical',color:'var(--red)',emoji:'🩺'},
-  COURSE:{label:'Course',color:'var(--violet)',emoji:'🎓'}, TDY:{label:'Temp duty',color:'var(--cyan)',emoji:'🧭'},
-  POSTING:{label:'Posting',color:'var(--amber)',emoji:'📦'}, SUSPENSION:{label:'Suspension',color:'var(--red)',emoji:'⛔'},
-  AWOL:{label:'AWOL',color:'var(--red)',emoji:'⚠️'}, UNIT_ACT:{label:'Unit activity',color:'var(--green)',emoji:'🏃'},
-  DETACH:{label:'Detachment',color:'var(--amber)',emoji:'↗️'},
+  LEAVE:{label:'Leave',color:'var(--blue)',icon:'umbrella-beach'}, MEDICAL:{label:'Medical',color:'var(--red)',icon:'stethoscope'},
+  COURSE:{label:'Course',color:'var(--violet)',icon:'graduation-cap'}, TDY:{label:'Temp duty',color:'var(--cyan)',icon:'compass-alt'},
+  POSTING:{label:'Posting',color:'var(--amber)',icon:'paper-plane'}, SUSPENSION:{label:'Suspension',color:'var(--red)',icon:'ban'},
+  AWOL:{label:'AWOL',color:'var(--red)',icon:'exclamation'}, UNIT_ACT:{label:'Unit activity',color:'var(--green)',icon:'running'},
+  DETACH:{label:'Detachment',color:'var(--amber)',icon:'arrow-up-right-from-square'},
 };
+const catOf = (c) => CAT[c] || {label:c, color:'var(--blue)', icon:'calendar'};
 const FIELD_LABELS = {rank:'Rank',name:'Name',dhivehi:'Name (Dhivehi)',unit:'Unit',dept:'Department',appt:'Appointment',
   postedto:'Posted to',duration:'Duration',posted:'Posted date',postout:'Post out date',remarks:'Remarks',phone:'Phone'};
+const OFFICERS = ['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT'], WOS = ['CWO','WO 4','WO 3','WO 2','WO 1'];
 
 let D = null, tab = 'home', offSeg = 'today', query = '', busy = false;
 const $ = (s) => document.querySelector(s);
+const ic = (n, extra = '') => `<i class="fi fi-rr-${n}" ${extra}></i>`;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (k, o = {day:'2-digit',month:'short'}) => k ? new Date(k + 'T00:00:00Z').toLocaleDateString('en-GB', Object.assign({timeZone:'UTC'}, o)) : '';
 const fmtY = (k) => fmt(k, {day:'2-digit',month:'short',year:'numeric'});
@@ -225,6 +299,51 @@ function applyTheme() {
   try { tg.setHeaderColor(base); tg.setBackgroundColor(base); tg.setBottomBarColor && tg.setBottomBarColor(base); } catch (e) {}
 }
 
+// ---------- photos: cached on the phone, downloaded only when changed ----------
+const PH = {};
+function photoOf(s) {
+  if (!s || !s.photo) return '';
+  if (PH[s.sn] && PH[s.sn].v === s.photo) return PH[s.sn].data;
+  try { const c = JSON.parse(localStorage.getItem('ph:' + s.sn) || 'null'); if (c && c.v === s.photo) { PH[s.sn] = c; return c.data; } } catch (e) {}
+  return '';
+}
+function cachePhoto(sn, p) {
+  PH[sn] = p;
+  try { localStorage.setItem('ph:' + sn, JSON.stringify(p)); } catch (e) { /* storage full: keep in memory only */ }
+}
+async function syncPhotos() {
+  const need = D.staff.filter((s) => s.photo && !photoOf(s)).map((s) => s.sn);
+  if (!need.length) return;
+  try {
+    const r = await api('photos', {sns: need});
+    if (r.ok) { Object.keys(r.photos).forEach((sn) => cachePhoto(sn, r.photos[sn])); render(); refreshSheet(); }
+  } catch (e) { /* photos are optional */ }
+}
+function avatar(s, color) {
+  const p = photoOf(s);
+  if (p) return `<div class="av"><img src="${p}" alt=""></div>`;
+  return `<div class="av" ${color ? `style="background:${tint(color, 22)};color:${color}"` : ''}>${esc(s.rank)}</div>`;
+}
+
+// Resize to a 320px square JPEG small enough for one sheet cell.
+function shrinkPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const S = 320, side = Math.min(img.naturalWidth, img.naturalHeight);
+      const c = document.createElement('canvas'); c.width = c.height = S;
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+      x.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, S, S);
+      let q = 0.86, out = c.toDataURL('image/jpeg', q);
+      while (out.length > 45000 && q > 0.35) { q -= 0.08; out = c.toDataURL('image/jpeg', q); }
+      out.length > 45000 ? reject(new Error('Photo is too detailed, try another')) : resolve(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image')); };
+    img.src = url;
+  });
+}
+
 // ---------- API ----------
 async function api(action, fields = {}) {
   if (DEMO) return demoApi(action, fields);
@@ -239,31 +358,35 @@ async function load(spin) {
   try {
     const r = await api('load');
     if (!r.ok) return gate(r);
-    D = r.data; render();
+    D = r.data; render(); refreshSheet(); syncPhotos();
   } catch (e) {
-    if (!D) gate({message: 'Could not connect. Check your internet and pull to refresh.'});
-    else toast('⚠️ ' + e.message, true);
+    if (!D) gate({message: 'Could not connect. Check your internet and tap refresh.'});
+    else toast('Could not refresh: ' + e.message, true);
   } finally { btn.classList.remove('spin'); }
 }
 
-async function edit(action, fields, okMsg) {
-  if (busy) return; busy = true;
+async function edit(action, fields, okMsg, keepOpen) {
+  if (busy) return false; busy = true;
   document.querySelectorAll('#sheet .btn').forEach((b) => b.disabled = true);
+  let ok = false;
   try {
     const r = await api(action, fields);
     if (r.data) D = r.data;
-    if (r.ok) { haptic('success'); closeSheet(); toast(okMsg || r.message.split('\n')[0]); }
+    ok = r.ok;
+    if (r.ok) { haptic('success'); if (!keepOpen) closeSheet(); toast(okMsg || r.message.split('\n')[0]); }
     else { haptic('error'); toast(r.message || 'Something went wrong', true); }
     render();
-  } catch (e) { haptic('error'); toast('⚠️ ' + e.message, true); }
+  } catch (e) { haptic('error'); toast(e.message, true); }
   finally { busy = false; document.querySelectorAll('#sheet .btn').forEach((b) => b.disabled = false); }
+  if (ok && keepOpen && stack.length && !stack[stack.length - 1].after) refreshSheet();
+  return ok;
 }
 
 function gate(r) {
   $('#tabs').classList.add('hidden'); $('#fab').classList.add('hidden');
   $('#subtitle').textContent = '';
   const id = r.id ? `<p>Your Telegram ID: <code>${esc(r.id)}</code></p><p>Send it to the admin to get access.</p>` : '';
-  $('#main').innerHTML = `<div class="glass gate"><b>${r.id ? '🔒' : '📱'}</b><h2>${r.id ? 'Not authorised' : 'Open from Telegram'}</h2><p>${esc(r.message || '')}</p>${id}</div>`;
+  $('#main').innerHTML = `<div class="glass gate">${ic(r.id ? 'lock' : 'mobile-notch')}<h2>${r.id ? 'Not authorised' : 'Open from Telegram'}</h2><p>${esc(r.message || '')}</p>${id}</div>`;
 }
 
 // ---------- render ----------
@@ -274,14 +397,34 @@ function render() {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   $('#fab').classList.toggle('hidden', !isEditor() || tab === 'posts');
   const html = {home: homeView, off: offView, staff: staffView, posts: postsView}[tab]();
-  $('#main').innerHTML = `<div class="view">${html}</div>`;
-  bindRows();
+  const keepFocus = tab === 'staff' && document.activeElement && document.activeElement.id === 'q';
+  const pos = keepFocus ? document.activeElement.selectionStart : 0;
+  $('#main').innerHTML = `<div class="${keepFocus ? '' : 'view'}">${html}</div>`;
+  bind($('#main'));
   if (tab === 'staff') {
     const s = $('#q'); s.value = query;
-    s.oninput = () => { query = s.value; const pos = s.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+    if (keepFocus) { s.focus(); s.setSelectionRange(pos, pos); }
+    s.oninput = () => { query = s.value; render(); };
   }
   document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { offSeg = b.dataset.seg; haptic('tap'); render(); });
-  const goPosts = $('#goPosts'); if (goPosts) goPosts.onclick = () => switchTab('posts');
+}
+
+// Lists the dashboard can open.
+const GROUPS = {
+  all: () => ({title:'All posted', list:D.staff}),
+  on: () => ({title:'On parade', list:D.staff.filter((s) => !s.off)}),
+  off: () => ({title:'Off parade', list:D.staff.filter((s) => s.off), byCat:true}),
+  officers: () => ({title:'Officers', list:D.staff.filter((s) => OFFICERS.includes(s.rank))}),
+  wos: () => ({title:'Warrant officers', list:D.staff.filter((s) => WOS.includes(s.rank))}),
+  enlisted: () => ({title:'Enlisted', list:D.staff.filter((s) => !OFFICERS.includes(s.rank) && !WOS.includes(s.rank))}),
+  overdue: () => ({title:'Postings overdue', list:D.staff.filter((s) => s.postout && s.postout < D.today)}),
+};
+function groupFor(key) {
+  if (GROUPS[key]) return GROUPS[key]();
+  const [kind, val] = key.split(':');
+  if (kind === 'cat') return {title: catOf(val).label, list: D.staff.filter((s) => s.off && s.off.cat === val)};
+  if (kind === 'dept') return {title: val, list: D.staff.filter((s) => s.dept === val), showDept:false};
+  return {title:'', list:[]};
 }
 
 function homeView() {
@@ -290,59 +433,67 @@ function homeView() {
   const cats = D.categories.filter((c) => c.count);
   const overdue = D.staff.filter((s) => s.postout && s.postout < D.today).length;
   const soon = D.staff.filter((s) => s.postout && s.postout >= D.today && days(D.today, s.postout) <= 90).length;
+  const arrow = ic('angle-small-right');
   return `
   <section class="glass hero">
-    <div class="ring">
+    <div class="ring tap" data-group="on">
       <svg viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--green)"/><stop offset="1" stop-color="var(--cyan)"/></linearGradient></defs>
         <circle cx="64" cy="64" r="54" fill="none" stroke="var(--track)" stroke-width="12"/>
         <circle cx="64" cy="64" r="54" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash} ${C}"/></svg>
       <div class="v"><div><b>${pct}%</b><span>on parade</span></div></div>
     </div>
     <div class="stats">
-      <div class="stat"><span>Posted</span><b>${t.posted}</b></div>
-      <div class="stat"><span><i class="dot" style="background:var(--green)"></i>On parade</span><b>${t.on}</b></div>
-      <div class="stat"><span><i class="dot" style="background:var(--red)"></i>Off parade</span><b>${t.off}</b></div>
+      <div class="stat tap" data-group="all"><span>Posted</span><b>${t.posted}</b>${arrow}</div>
+      <div class="stat tap" data-group="on"><span><i class="dot" style="background:var(--green)"></i>On parade</span><b>${t.on}</b>${arrow}</div>
+      <div class="stat tap" data-group="off"><span><i class="dot" style="background:var(--red)"></i>Off parade</span><b>${t.off}</b>${arrow}</div>
     </div>
   </section>
-  <div class="label">Off parade today</div>
+  <div class="label">Off parade today <span class="hint">Tap to see who</span></div>
   <section class="glass card">${cats.length ? `<div class="chips">${cats.map((c) => {
-      const k = CAT[c.code] || {color:'var(--blue)', emoji:'•'};
-      return `<span class="chip" style="background:${tint(k.color)};border:1px solid ${tint(k.color, 35)}">${k.emoji} ${esc(c.label)} <i>${c.count}</i></span>`; }).join('')}</div>`
-    : '<div class="empty" style="padding:8px"><b>✅</b>Everyone is on parade</div>'}</section>
+      const k = catOf(c.code);
+      return `<span class="chip tap" data-group="cat:${c.code}" style="background:${tint(k.color)};border:1px solid ${tint(k.color, 35)};color:${k.color}">${ic(k.icon)}<span style="color:var(--text)">${esc(k.label)}</span><i>${c.count}</i></span>`; }).join('')}</div>`
+    : `<div class="empty" style="padding:8px">${ic('check-circle', 'style="color:var(--green)"')}Everyone is on parade</div>`}</section>
   <div class="label">Departments</div>
   <section class="glass card">${D.groups.map((g) => {
       const rows = g.rows.filter((r) => r.posted);
       if (!rows.length) return '';
       return `<div class="grp">${esc(g.name)}</div>` + rows.map((r) => {
         const on = r.posted - r.off;
-        return `<div class="dept"><div class="n">${esc(r.dept)}</div><div class="bar"><div style="width:${on * 100 / r.posted}%"></div></div><div class="c">${on}/${r.posted}</div></div>`; }).join(''); }).join('')}
+        return `<div class="dept tap" data-group="dept:${esc(r.dept)}"><div class="n">${esc(r.dept)}</div><div class="bar"><div style="width:${on * 100 / r.posted}%"></div></div><div class="c">${on}/${r.posted}</div>${arrow}</div>`; }).join(''); }).join('')}
   </section>
   <div class="trio" style="margin-top:14px">
-    <div class="glass"><b>${D.ranks.officers}</b><span>Officers</span></div>
-    <div class="glass"><b>${D.ranks.wos}</b><span>Warrant</span></div>
-    <div class="glass"><b>${D.ranks.enlisted}</b><span>Enlisted</span></div>
+    <div class="glass tap" data-group="officers"><b>${D.ranks.officers}</b><span>Officers</span></div>
+    <div class="glass tap" data-group="wos"><b>${D.ranks.wos}</b><span>Warrant</span></div>
+    <div class="glass tap" data-group="enlisted"><b>${D.ranks.enlisted}</b><span>Enlisted</span></div>
   </div>
-  ${overdue || soon ? `<section class="glass alert" id="goPosts" style="margin-top:14px">
-    <div class="ic" style="background:${tint('var(--amber)', 22)}">⏳</div>
-    <div style="flex:1"><b>${overdue} posting${overdue === 1 ? '' : 's'} overdue</b><span>${soon} due in the next 90 days</span></div>
-    <span style="color:var(--faint)">›</span></section>` : ''}`;
+  ${overdue || soon ? `<section class="glass alert tap" data-tab-go="posts" style="margin-top:14px">
+    <div class="ic" style="background:${tint('var(--amber)', 22)};color:var(--amber)">${ic('hourglass-end')}</div>
+    <div style="flex:1"><b>${overdue} posting${overdue === 1 ? '' : 's'} overdue</b><span>${soon} due in the next 90 days</span></div>${arrow}</section>` : ''}
+  <div class="credit">Icons: <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">UIcons by Flaticon</a></div>`;
 }
 
-function entryRow(e, showCat = true) {
-  const k = CAT[e.cat] || {color:'var(--blue)', label:e.cat};
-  return `<div class="row" data-entry="${e.id}">
-    <div class="av" style="background:${tint(k.color, 22)};color:${k.color}">${esc(e.rank)}</div>
-    <div class="m"><div class="nm">${esc(e.name)}</div>
-      <div class="ds">${esc(e.dept)} · ${e.start ? fmt(e.start) : '…'} → ${e.end ? fmt(e.end) : 'open'}${e.details ? ' · ' + esc(e.details) : ''}</div></div>
-    ${showCat ? `<span class="badge" style="background:${tint(k.color, 20)};color:${k.color}">${esc(k.label)}</span>` : ''}</div>`;
+function offLine(e) { return `${e.start ? fmt(e.start) : '…'} → ${e.end ? fmt(e.end) : 'open'}${e.details ? ' · ' + esc(e.details) : ''}`; }
+function catBadge(c) { const k = catOf(c); return `<span class="badge" style="background:${tint(k.color, 20)};color:${k.color}">${ic(k.icon)}${esc(k.label)}</span>`; }
+
+function entryRow(e) {
+  const s = D.staff.find((x) => x.sn === e.sn) || e;
+  return `<div class="row" data-entry="${e.id}">${avatar(s, catOf(e.cat).color)}
+    <div class="m"><div class="nm">${esc(e.rank)} ${esc(e.name)}</div><div class="ds">${esc(e.dept)} · ${offLine(e)}</div></div>${catBadge(e.cat)}</div>`;
+}
+
+function personRow(s, showDept = true) {
+  const desc = s.off ? `${catOf(s.off.cat).label} · ${offLine(s.off)}` : [showDept ? s.dept : '', s.appt, s.sn].filter(Boolean).map(esc).join(' · ');
+  return `<div class="row" data-sn="${esc(s.sn)}">${avatar(s)}
+    <div class="m"><div class="nm">${esc(s.rank)} ${esc(s.name)}</div><div class="ds">${desc}</div></div>
+    <div class="rt">${s.off ? catBadge(s.off.cat) : '<i class="dot" style="background:var(--green);margin:0"></i>'}</div></div>`;
 }
 
 function offView() {
   const list = offSeg === 'today' ? D.active : D.upcoming.slice().sort((a, b) => (a.start < b.start ? -1 : 1));
   return `<div class="seg glass"><button data-seg="today" class="${offSeg === 'today' ? 'on' : ''}">Today · ${D.active.length}</button>
     <button data-seg="up" class="${offSeg === 'up' ? 'on' : ''}">Upcoming · ${D.upcoming.length}</button></div>
-    <section class="glass list">${list.length ? list.map((e) => entryRow(e)).join('')
-      : `<div class="empty"><b>${offSeg === 'today' ? '✅' : '🗓️'}</b>${offSeg === 'today' ? 'Everyone is on parade' : 'Nothing planned'}</div>`}</section>`;
+    <section class="glass list">${list.length ? list.map(entryRow).join('')
+      : `<div class="empty">${ic(offSeg === 'today' ? 'check-circle' : 'calendar')}${offSeg === 'today' ? 'Everyone is on parade' : 'Nothing planned'}</div>`}</section>`;
 }
 
 function staffView() {
@@ -353,82 +504,133 @@ function staffView() {
   const byDept = {};
   list.forEach((s) => (byDept[s.dept] = byDept[s.dept] || []).push(s));
   Object.keys(byDept).forEach((d) => { if (!order.includes(d)) order.push(d); });
-  return `<div class="search glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-    <input id="q" placeholder="Search name, SN, rank…" autocomplete="off"></div>
+  return `<div class="search glass">${ic('search')}<input id="q" placeholder="Search name, SN, rank…" autocomplete="off"></div>
     ${order.filter((d) => byDept[d]).map((d) => `<div class="label">${esc(d)} · ${byDept[d].length}</div>
-    <section class="glass list">${byDept[d].map((s) => `<div class="row" data-sn="${esc(s.sn)}">
-      <div class="av">${esc(s.rank)}</div>
-      <div class="m"><div class="nm">${esc(s.name)}</div><div class="ds">${esc(s.sn)}${s.appt ? ' · ' + esc(s.appt) : ''}</div></div>
-      <div class="rt">${s.off ? `<span class="badge" style="background:${tint((CAT[s.off.cat] || {}).color || 'var(--red)', 20)};color:${(CAT[s.off.cat] || {}).color || 'var(--red)'}">${esc((CAT[s.off.cat] || {label:s.off.cat}).label)}</span>`
-        : '<i class="dot" style="background:var(--green);margin:0"></i>'}</div></div>`).join('')}</section>`).join('')
-    || '<section class="glass"><div class="empty"><b>🔎</b>No one found</div></section>'}`;
+    <section class="glass list">${byDept[d].map((s) => personRow(s, false)).join('')}</section>`).join('')
+    || `<section class="glass"><div class="empty">${ic('search')}No one found</div></section>`}`;
 }
 
 function postsView() {
   const withOut = D.staff.filter((s) => s.postout).map((s) => Object.assign({d: days(D.today, s.postout)}, s)).sort((a, b) => a.d - b.d);
   const over = withOut.filter((s) => s.d < 0), soon = withOut.filter((s) => s.d >= 0 && s.d <= 90), later = withOut.filter((s) => s.d > 90);
-  const row = (s, color, txt) => `<div class="row" data-sn="${esc(s.sn)}"><div class="av" style="background:${tint(color, 20)};color:${color}">${esc(s.rank)}</div>
-    <div class="m"><div class="nm">${esc(s.name)}</div><div class="ds">${fmtY(s.postout)}${s.remarks ? ' · ' + esc(s.remarks) : ''}</div></div>
+  const row = (s, color, txt) => `<div class="row" data-sn="${esc(s.sn)}">${avatar(s, color)}
+    <div class="m"><div class="nm">${esc(s.rank)} ${esc(s.name)}</div><div class="ds">${fmtY(s.postout)}${s.remarks ? ' · ' + esc(s.remarks) : ''}</div></div>
     <div class="rt" style="color:${color};font-weight:700">${txt}</div></div>`;
   const block = (title, list, color, f) => list.length ? `<div class="label">${title} · ${list.length}</div><section class="glass list">${list.map((s) => row(s, color, f(s))).join('')}</section>` : '';
   return block('Overdue', over.reverse(), 'var(--red)', (s) => `${-s.d}d ago`)
     + block('Due in 90 days', soon, 'var(--amber)', (s) => `${s.d}d left`)
     + block('Later', later, 'var(--green)', (s) => fmt(s.postout, {month:'short', year:'numeric'}))
-    || '<section class="glass"><div class="empty"><b>📭</b>No posting dates set</div></section>';
+    || `<section class="glass"><div class="empty">${ic('calendar')}No posting dates set</div></section>`;
 }
 
-function bindRows() {
-  document.querySelectorAll('[data-sn]').forEach((el) => el.onclick = () => { haptic('tap'); personSheet(el.dataset.sn); });
-  document.querySelectorAll('[data-entry]').forEach((el) => el.onclick = () => { haptic('tap'); entrySheet(Number(el.dataset.entry)); });
+function bind(root) {
+  root.querySelectorAll('[data-sn]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => personSheet(el.dataset.sn)); });
+  root.querySelectorAll('[data-entry]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => entrySheet(Number(el.dataset.entry))); });
+  root.querySelectorAll('[data-group]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => listSheet(el.dataset.group)); });
+  root.querySelectorAll('[data-tab-go]').forEach((el) => el.onclick = () => switchTab(el.dataset.tabGo));
 }
 
-// ---------- sheets ----------
-function openSheet(html) {
-  $('#sheetBody').innerHTML = html;
-  $('#sheet').scrollTop = 0;
+// ---------- sheets (a small stack, so Back returns to the previous sheet) ----------
+let stack = [];
+function push(fn) { stack.push(fn); showTop(); }
+function pop() { stack.pop(); stack.length ? showTop() : closeSheet(); }
+function showTop() {
+  const body = $('#sheetBody');
+  body.innerHTML = stack[stack.length - 1]() || '';
+  bind(body);
+  const back = body.querySelector('.back'); if (back) back.onclick = () => { haptic('tap'); pop(); };
+  if (stack[stack.length - 1].after) stack[stack.length - 1].after();
   $('#sheet').classList.add('on'); $('#scrim').classList.add('on');
   try { tg.BackButton.show(); } catch (e) {}
 }
+function refreshSheet() { if (stack.length && $('#sheet').classList.contains('on') && !busy) { const y = $('#sheet').scrollTop; showTop(); $('#sheet').scrollTop = y; } }
 function closeSheet() {
+  stack = [];
   $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on');
   try { tg.BackButton.hide(); } catch (e) {}
 }
-const kv = (label, val, wide) => val ? `<div class="${wide ? 'wide' : ''}"><span>${label}</span><b>${esc(val)}</b></div>` : '';
+// Forms render once and keep what was typed, so they are opened with form() rather than re-rendered.
+function form(html, wire) { const f = () => html; f.after = wire; push(f); }
+const head = (title, sub) => `<div class="shead">${stack.length > 1 ? `<button class="back" aria-label="Back">${ic('arrow-left')}</button>` : ''}
+  <div class="t"><h2>${title}</h2>${sub ? `<div class="sub" style="margin-bottom:0">${sub}</div>` : ''}</div></div><div style="height:14px"></div>`;
+const kv = (icon, label, val, wide) => val ? `<div class="${wide ? 'wide' : ''}"><span>${ic(icon)}${label}</span><b>${esc(val)}</b></div>` : '';
+
+function listSheet(key) {
+  const g = groupFor(key);
+  let body;
+  if (!g.list.length) body = `<div class="empty">${ic('users')}No one here</div>`;
+  else if (g.byCat) {
+    body = Object.keys(CAT).map((c) => { const l = g.list.filter((s) => s.off.cat === c); return l.length
+      ? `<div class="label" style="margin-top:12px">${ic(CAT[c].icon, `style="color:${CAT[c].color}"`)}${CAT[c].label} · ${l.length}</div><section class="glass list">${l.map((s) => personRow(s)).join('')}</section>` : ''; }).join('');
+  } else body = `<section class="glass list">${g.list.map((s) => personRow(s, g.showDept !== false)).join('')}</section>`;
+  return head(esc(g.title), `${g.list.length} ${g.list.length === 1 ? 'person' : 'people'}`) + body;
+}
 
 function personSheet(sn) {
-  const s = D.staff.find((x) => x.sn === sn); if (!s) return;
-  const k = s.off ? (CAT[s.off.cat] || {color:'var(--red)', label:s.off.cat}) : null;
+  const s = D.staff.find((x) => x.sn === sn);
+  if (!s) return head('Not found') + `<div class="empty">${ic('user-slash')}This person is no longer on the list</div>`;
+  const k = s.off ? catOf(s.off.cat) : null;
   const overdue = s.postout && s.postout < D.today;
-  openSheet(`
-    <h2>${esc(s.rank)} ${esc(s.name)}</h2><div class="sub">${esc(s.dhivehi)}${s.dhivehi ? ' · ' : ''}SN ${esc(s.sn)}</div>
+  const p = photoOf(s);
+  setTimeout(() => wirePerson(s), 0);
+  return `${stack.length > 1 ? head('', '') : ''}
+    <div class="profile">
+      <div class="bigav">${p ? `<div class="av"><img src="${p}" alt=""></div>` : `<div class="av">${esc(s.rank)}</div>`}
+        ${isEditor() ? `<button class="cam" id="pCam" aria-label="Change photo">${ic('camera')}</button>` : ''}</div>
+      <h2>${esc(s.rank)} ${esc(s.name)}</h2><div class="sub">${esc(s.dhivehi)}${s.dhivehi ? ' · ' : ''}SN ${esc(s.sn)}</div>
+    </div>
     <div class="status" style="background:${tint(k ? k.color : 'var(--green)', 18)};color:${k ? k.color : 'var(--green)'}">
-      ${k ? `${(CAT[s.off.cat] || {}).emoji || '•'} ${esc(k.label)} · ${s.off.start ? fmt(s.off.start) : '…'} → ${s.off.end ? fmt(s.off.end) : 'open'}${s.off.details ? ' · ' + esc(s.off.details) : ''}` : '🟢 On parade'}</div>
-    <div class="kv">${kv('Department', s.dept)}${kv('Appointment', s.appt)}${kv('Unit', s.unit)}${kv('Posted to', s.postedTo)}
-      ${kv('Posted', fmtY(s.posted))}${kv(overdue ? 'Post out ⚠️ overdue' : 'Post out', fmtY(s.postout))}${kv('Duration', s.duration)}${kv('Phone', s.phone)}${kv('Remarks', s.remarks, true)}</div>
+      ${k ? `${ic(k.icon)}<span>${esc(k.label)} · ${offLine(s.off)}</span>` : `${ic('check-circle')}<span>On parade</span>`}</div>
+    <div class="kv">${kv('building', 'Department', s.dept)}${kv('briefcase', 'Appointment', s.appt)}${kv('shield-check', 'Unit', s.unit)}${kv('marker', 'Posted to', s.postedTo)}
+      ${kv('calendar', 'Posted', fmtY(s.posted))}${kv('hourglass-end', overdue ? 'Post out · overdue' : 'Post out', fmtY(s.postout))}${kv('clock', 'Duration', s.duration)}${kv('phone-call', 'Phone', s.phone)}${kv('comment-alt', 'Remarks', s.remarks, true)}</div>
     ${isEditor() ? `<div class="actions">
-      ${s.off ? `<button class="btn" id="aBack">Back on parade</button>` : `<button class="btn" id="aOff">Mark off parade</button>`}
-      <button class="btn ghost" id="aEdit">Edit details</button>
-      <button class="btn ghost" id="aRemove" style="color:var(--red)">Remove from unit</button></div>` : ''}`);
-  if (!isEditor()) return;
-  if (s.off) $('#aBack').onclick = () => edit('back', {sn}, `🟢 ${s.rank} ${s.name} is back on parade`);
-  else $('#aOff').onclick = () => offForm(sn);
-  $('#aEdit').onclick = () => editForm(sn);
-  $('#aRemove').onclick = () => removeForm(sn);
+      ${s.off ? `<button class="btn" id="aBack">${ic('check')}Back on parade</button>` : `<button class="btn" id="aOff">${ic('calendar-clock')}Mark off parade</button>`}
+      <button class="btn ghost" id="aEdit">${ic('pencil')}Edit details</button>
+      ${p ? `<button class="btn ghost" id="aNoPhoto">${ic('picture')}Remove photo</button>` : ''}
+      <button class="btn ghost red" id="aRemove">${ic('user-slash')}Remove from unit</button></div>` : ''}`;
+}
+
+function wirePerson(s) {
+  if (!isEditor() || !$('#pCam')) return;
+  $('#pCam').onclick = () => { haptic('tap'); const inp = $('#photoInput'); inp.value = ''; inp.onchange = () => uploadPhoto(s.sn, inp.files[0]); inp.click(); };
+  if ($('#aBack')) $('#aBack').onclick = () => edit('back', {sn: s.sn}, `${s.rank} ${s.name} is back on parade`, true);
+  if ($('#aOff')) $('#aOff').onclick = () => offForm(s.sn);
+  $('#aEdit').onclick = () => editForm(s.sn);
+  $('#aRemove').onclick = () => removeForm(s.sn);
+  if ($('#aNoPhoto')) $('#aNoPhoto').onclick = () => confirmThen('Remove this photo?', async () => {
+    if (await edit('removePhoto', {sn: s.sn}, 'Photo removed', true)) { delete PH[s.sn]; try { localStorage.removeItem('ph:' + s.sn); } catch (e) {} refreshSheet(); }
+  });
+}
+
+async function uploadPhoto(sn, file) {
+  if (!file) return;
+  let data;
+  try { data = await shrinkPhoto(file); } catch (e) { haptic('error'); return toast(e.message, true); }
+  toast('Uploading photo…');
+  if (await edit('setPhoto', {sn, data}, 'Photo saved', true)) {
+    const s = D.staff.find((x) => x.sn === sn);
+    if (s && s.photo) cachePhoto(sn, {v: s.photo, data});
+    render(); refreshSheet();
+  }
 }
 
 function entrySheet(id) {
-  const e = D.active.concat(D.upcoming).find((x) => x.id === id); if (!e) return;
-  const k = CAT[e.cat] || {color:'var(--blue)', label:e.cat};
-  openSheet(`<h2>${esc(e.rank)} ${esc(e.name)}</h2><div class="sub">${esc(e.dept)} · SN ${esc(e.sn)} · entry #${e.id}</div>
-    <div class="status" style="background:${tint(k.color, 18)};color:${k.color}">${k.emoji || ''} ${esc(k.label)}</div>
-    <div class="kv">${kv('From', e.start ? fmtY(e.start) : 'Not set')}${kv('To', e.end ? fmtY(e.end) : 'Open')}${kv('Details', e.details, true)}</div>
-    <div class="actions">${isEditor() ? `${e.start <= D.today ? '<button class="btn" id="eBack">Back on parade today</button>' : ''}
-      <button class="btn ghost" id="eCancel" style="color:var(--red)">Delete this entry</button>` : ''}
-      <button class="btn ghost" id="eWho">View person</button></div>`);
-  $('#eWho').onclick = () => personSheet(e.sn);
-  if (!isEditor()) return;
-  if ($('#eBack')) $('#eBack').onclick = () => edit('back', {sn: e.sn}, `🟢 ${e.rank} ${e.name} is back on parade`);
-  $('#eCancel').onclick = () => confirmThen('Delete this entry? Use this only for mistakes.', () => edit('cancel', {id: e.id}, '🗑 Entry deleted'));
+  const e = D.active.concat(D.upcoming).find((x) => x.id === id);
+  if (!e) return head('Entry closed') + `<div class="empty">${ic('check-circle')}This entry is no longer active</div>`;
+  const k = catOf(e.cat);
+  setTimeout(() => {
+    if (!$('#eWho')) return;
+    $('#eWho').onclick = () => push(() => personSheet(e.sn));
+    if (!isEditor()) return;
+    if ($('#eBack')) $('#eBack').onclick = () => edit('back', {sn: e.sn}, `${e.rank} ${e.name} is back on parade`);
+    $('#eCancel').onclick = () => confirmThen('Delete this entry? Use this only for mistakes.', () => edit('cancel', {id: e.id}, 'Entry deleted'));
+  }, 0);
+  return head(`${esc(e.rank)} ${esc(e.name)}`, `${esc(e.dept)} · SN ${esc(e.sn)} · entry #${e.id}`) + `
+    <div class="status" style="background:${tint(k.color, 18)};color:${k.color}">${ic(k.icon)}<span>${esc(k.label)}</span></div>
+    <div class="kv">${kv('calendar', 'From', e.start ? fmtY(e.start) : 'Not set')}${kv('calendar-clock', 'To', e.end ? fmtY(e.end) : 'Open')}${kv('comment-alt', 'Details', e.details, true)}</div>
+    <div class="actions">${isEditor() ? `${!e.start || e.start <= D.today ? `<button class="btn" id="eBack">${ic('check')}Back on parade today</button>` : ''}
+      <button class="btn ghost red" id="eCancel">${ic('trash')}Delete this entry</button>` : ''}
+      <button class="btn ghost" id="eWho">${ic('user')}View person</button></div>`;
 }
 
 function confirmThen(msg, fn) {
@@ -438,71 +640,74 @@ function confirmThen(msg, fn) {
 function offForm(sn) {
   let cat = 'LEAVE';
   const opts = D.staff.map((s) => `<option value="${esc(s.sn)}" ${s.sn === sn ? 'selected' : ''}>${esc(s.rank)} ${esc(s.name)} · ${esc(s.sn)}${s.off ? ' (off)' : ''}</option>`).join('');
-  openSheet(`<h2>Mark off parade</h2><div class="sub">Goes straight into the sheet</div>
+  form(head('Mark off parade', 'Goes straight into the sheet') + `
     <div class="field"><label>Person</label><select class="inp" id="fSn"><option value="">Choose…</option>${opts}</select></div>
-    <div class="field"><label>Reason</label><div class="pick" id="fCat">${Object.keys(CAT).map((c) => `<button data-c="${c}" class="${c === cat ? 'on' : ''}">${CAT[c].emoji} ${CAT[c].label}</button>`).join('')}</div></div>
+    <div class="field"><label>Reason</label><div class="pick" id="fCat">${Object.keys(CAT).map((c) => `<button data-c="${c}" class="${c === cat ? 'on' : ''}">${ic(CAT[c].icon)}${CAT[c].label}</button>`).join('')}</div></div>
     <div class="two"><div class="field"><label>From</label><input class="inp" type="date" id="fStart" value="${D.today}"></div>
       <div class="field"><label>To (optional)</label><input class="inp" type="date" id="fEnd"></div></div>
     <div class="field"><label>Details (optional)</label><input class="inp" id="fDet" placeholder="e.g. Malé, course name, unit…" maxlength="120"></div>
-    <button class="btn" id="fGo">Save</button>`);
-  document.querySelectorAll('#fCat button').forEach((b) => b.onclick = () => {
-    cat = b.dataset.c; haptic('tap');
-    document.querySelectorAll('#fCat button').forEach((x) => x.classList.toggle('on', x === b)); });
-  $('#fGo').onclick = () => {
-    const f = {sn: $('#fSn').value, cat, start: $('#fStart').value, end: $('#fEnd').value, details: $('#fDet').value.trim()};
-    if (!f.sn) return toast('Choose a person', true);
-    if (f.end && f.start && f.end < f.start) return toast('“To” is before “From”', true);
-    edit('addOff', f);
-  };
+    <button class="btn" id="fGo">${ic('check')}Save</button>`, () => {
+    document.querySelectorAll('#fCat button').forEach((b) => b.onclick = () => {
+      cat = b.dataset.c; haptic('tap');
+      document.querySelectorAll('#fCat button').forEach((x) => x.classList.toggle('on', x === b)); });
+    $('#fGo').onclick = () => {
+      const f = {sn: $('#fSn').value, cat, start: $('#fStart').value, end: $('#fEnd').value, details: $('#fDet').value.trim()};
+      if (!f.sn) return toast('Choose a person', true);
+      if (f.end && f.start && f.end < f.start) return toast('“To” is before “From”', true);
+      edit('addOff', f);
+    };
+  });
 }
 
 function editForm(sn) {
   const s = D.staff.find((x) => x.sn === sn);
   const cur = {rank:s.rank,name:s.name,dhivehi:s.dhivehi,unit:s.unit,dept:s.dept,appt:s.appt,postedto:s.postedTo,duration:s.duration,posted:s.posted,postout:s.postout,remarks:s.remarks,phone:s.phone};
-  openSheet(`<h2>Edit details</h2><div class="sub">${esc(s.rank)} ${esc(s.name)}</div>
+  form(head('Edit details', `${esc(s.rank)} ${esc(s.name)}`) + `
     <div class="field"><label>Field</label><select class="inp" id="eF">${Object.keys(D.fields).map((f) => `<option value="${f}">${FIELD_LABELS[f] || f}</option>`).join('')}</select></div>
     <div class="field"><label>New value</label><div id="eVwrap"></div></div>
-    <button class="btn" id="eGo">Save</button>`);
-  const draw = () => {
-    const f = $('#eF').value, v = cur[f] || '';
-    $('#eVwrap').innerHTML = f === 'rank' ? `<select class="inp" id="eV">${D.rankList.map((r) => `<option ${r === v ? 'selected' : ''}>${r}</option>`).join('')}</select>`
-      : (f === 'posted' || f === 'postout') ? `<input class="inp" type="date" id="eV" value="${esc(v)}">`
-      : `<input class="inp" id="eV" value="${esc(v)}" maxlength="120" ${f === 'phone' ? 'inputmode="tel"' : ''}>`;
-  };
-  $('#eF').onchange = draw; draw();
-  $('#eGo').onclick = () => edit('setField', {sn, field: $('#eF').value, value: $('#eV').value.trim()});
+    <button class="btn" id="eGo">${ic('check')}Save</button>`, () => {
+    const draw = () => {
+      const f = $('#eF').value, v = cur[f] || '';
+      $('#eVwrap').innerHTML = f === 'rank' ? `<select class="inp" id="eV">${D.rankList.map((r) => `<option ${r === v ? 'selected' : ''}>${r}</option>`).join('')}</select>`
+        : (f === 'posted' || f === 'postout') ? `<input class="inp" type="date" id="eV" value="${esc(v)}">`
+        : `<input class="inp" id="eV" value="${esc(v)}" maxlength="120" ${f === 'phone' ? 'inputmode="tel"' : ''}>`;
+    };
+    $('#eF').onchange = draw; draw();
+    $('#eGo').onclick = async () => { if (await edit('setField', {sn, field: $('#eF').value, value: $('#eV').value.trim()}, null, true)) pop(); };
+  });
 }
 
 function removeForm(sn) {
   const s = D.staff.find((x) => x.sn === sn);
-  openSheet(`<h2>Remove from unit</h2><div class="sub">${esc(s.rank)} ${esc(s.name)} moves to the Removed sheet</div>
+  form(head('Remove from unit', `${esc(s.rank)} ${esc(s.name)} moves to the Removed sheet`) + `
     <div class="field"><label>Reason</label><input class="inp" id="rR" placeholder="e.g. Posted to MDU3" maxlength="120"></div>
-    <button class="btn danger" id="rGo">Remove</button>`);
-  $('#rGo').onclick = () => {
-    const reason = $('#rR').value.trim();
-    if (!reason) return toast('Give a reason', true);
-    confirmThen(`Remove ${s.rank} ${s.name}?`, () => edit('remove', {sn, reason}));
-  };
+    <button class="btn danger" id="rGo">${ic('user-slash')}Remove</button>`, () => {
+    $('#rGo').onclick = () => {
+      const reason = $('#rR').value.trim();
+      if (!reason) return toast('Give a reason', true);
+      confirmThen(`Remove ${s.rank} ${s.name}?`, () => edit('remove', {sn, reason}));
+    };
+  });
 }
 
 function staffForm() {
   const depts = [...new Set(D.groups.flatMap((g) => g.rows.map((r) => r.dept)))];
-  openSheet(`<h2>Add staff</h2><div class="sub">New person in the Staff sheet</div>
+  form(head('Add staff', 'New person in the Staff sheet') + `
     <div class="two"><div class="field"><label>Service no.</label><input class="inp" id="sSn" inputmode="numeric" maxlength="10"></div>
-      <div class="field"><label>Rank</label><select class="inp" id="sRank">${D.rankList.map((r) => `<option>${r}</option>`).join('')}</select></div></div>
+      <div class="field"><label>Rank</label><select class="inp" id="sRank">${D.rankList.map((r) => `<option ${r === 'CPL' ? 'selected' : ''}>${r}</option>`).join('')}</select></div></div>
     <div class="field"><label>Name</label><input class="inp" id="sName" maxlength="60"></div>
     <div class="two"><div class="field"><label>Department</label><input class="inp" id="sDept" list="dl" maxlength="20"><datalist id="dl">${depts.map((d) => `<option value="${esc(d)}">`).join('')}</datalist></div>
       <div class="field"><label>Appointment</label><input class="inp" id="sAppt" maxlength="40"></div></div>
     <div class="two"><div class="field"><label>Posted date</label><input class="inp" type="date" id="sP"></div>
       <div class="field"><label>Post out date</label><input class="inp" type="date" id="sO"></div></div>
-    <button class="btn" id="sGo">Add</button>`);
-  $('#sRank').value = 'CPL';
-  $('#sGo').onclick = () => {
-    const f = {sn: $('#sSn').value.trim(), rank: $('#sRank').value, name: $('#sName').value.trim(), dept: $('#sDept').value.trim(),
-      appt: $('#sAppt').value.trim(), posted: $('#sP').value, postout: $('#sO').value};
-    if (!f.sn || !f.name || !f.dept) return toast('Service no., name and department are needed', true);
-    edit('addStaff', f);
-  };
+    <button class="btn" id="sGo">${ic('user-add')}Add</button>`, () => {
+    $('#sGo').onclick = () => {
+      const f = {sn: $('#sSn').value.trim(), rank: $('#sRank').value, name: $('#sName').value.trim(), dept: $('#sDept').value.trim(),
+        appt: $('#sAppt').value.trim(), posted: $('#sP').value, postout: $('#sO').value};
+      if (!f.sn || !f.name || !f.dept) return toast('Service no., name and department are needed', true);
+      edit('addStaff', f);
+    };
+  });
 }
 
 // ---------- misc ----------
@@ -514,7 +719,7 @@ function toast(msg, bad) {
 function switchTab(t) { tab = t; haptic('tap'); window.scrollTo({top: 0}); render(); }
 
 document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
-$('#fab').onclick = () => { haptic('tap'); tab === 'staff' ? staffForm() : offForm(''); };
+$('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : offForm(''); };
 $('#scrim').onclick = closeSheet;
 $('#refresh').onclick = () => { haptic('tap'); load(true); };
 
@@ -522,9 +727,9 @@ $('#refresh').onclick = () => { haptic('tap'); load(true); };
 function demoApi(action, f) {
   const today = new Date().toISOString().slice(0, 10), add = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   if (!window.__demo) {
-    const st = (sn, rank, name, dept, appt, posted, postout, remarks = '') => ({sn, rank, name, dhivehi:'', unit:'U1', dept, appt, postedTo:'', duration:'1 Yr', posted, postout, remarks, phone:'', off:null});
+    const st = (sn, rank, name, dept, appt, posted, postout, remarks = '') => ({sn, rank, name, dhivehi:'', unit:'U1', dept, appt, postedTo:'', duration:'1 Yr', posted, postout, remarks, phone:'', off:null, photo:''});
     window.__demo = {
-      me:{id:1, name:'Demo', role:'editor'}, today, updated:'09:41',
+      me:{id:1, name:'Demo', role:'editor'}, today, updated:'09:41', photos:{},
       staff:[st('1001','LTC','Hassan Ali','CMD GP','CO',add(-100),add(600)), st('1002','SM','Ibrahim Zahir','CMD GP','SEL',add(-700),add(-12),'To be posted out'),
         st('1003','CPT','Ahmed Shifau','HQ','XO',add(-120),add(240)), st('1004','CPL','Mariyam Leena','HQ','Admin',add(-500),add(40)),
         st('1005','MAJ','Moosa Rasheed','TAC','CC',add(-130),add(230)), st('1006','FLT','Aishath Rifa','TAC','CI',add(-400),add(-35)),
@@ -535,14 +740,17 @@ function demoApi(action, f) {
       next:5,
     };
   }
-  const W = window.__demo; let msg = '✅ Saved';
+  const W = window.__demo; let msg = 'Saved';
   const person = (sn) => W.staff.find((s) => s.sn === sn);
-  if (action === 'addOff') { const p = person(f.sn); W.offs.push({id:W.next++, sn:f.sn, cat:f.cat, start:f.start || today, end:f.end, details:f.details}); msg = `✅ ${CAT[f.cat].label} added for ${p.rank} ${p.name}`; }
-  if (action === 'back') { W.offs = W.offs.filter((o) => !(o.sn === f.sn && (!o.start || o.start <= today))); msg = '🟢 Back on parade'; }
-  if (action === 'cancel') { W.offs = W.offs.filter((o) => o.id !== f.id); msg = '🗑 Entry deleted'; }
-  if (action === 'setField') { const p = person(f.sn), m = {postedto:'postedTo'}; p[m[f.field] || f.field] = f.value; msg = '✅ Updated'; }
-  if (action === 'addStaff') { W.staff.push({sn:f.sn, rank:f.rank, name:f.name, dhivehi:'', unit:'', dept:f.dept.toUpperCase(), appt:f.appt, postedTo:'', duration:'', posted:f.posted, postout:f.postout, remarks:'', phone:'', off:null}); msg = '✅ Added ' + f.name; }
-  if (action === 'remove') { W.staff = W.staff.filter((s) => s.sn !== f.sn); msg = '📤 Removed'; }
+  if (action === 'photos') return Promise.resolve({ok:true, photos:Object.fromEntries((f.sns || []).filter((sn) => W.photos[sn]).map((sn) => [sn, W.photos[sn]]))});
+  if (action === 'setPhoto') { const v = String(Date.now()); W.photos[f.sn] = {v, data:f.data}; person(f.sn).photo = v; msg = 'Photo saved'; }
+  if (action === 'removePhoto') { delete W.photos[f.sn]; person(f.sn).photo = ''; msg = 'Photo removed'; }
+  if (action === 'addOff') { const p = person(f.sn); W.offs.push({id:W.next++, sn:f.sn, cat:f.cat, start:f.start || today, end:f.end, details:f.details}); msg = `${CAT[f.cat].label} added for ${p.rank} ${p.name}`; }
+  if (action === 'back') { W.offs = W.offs.filter((o) => !(o.sn === f.sn && (!o.start || o.start <= today))); msg = 'Back on parade'; }
+  if (action === 'cancel') { W.offs = W.offs.filter((o) => o.id !== f.id); msg = 'Entry deleted'; }
+  if (action === 'setField') { const p = person(f.sn), m = {postedto:'postedTo'}; p[m[f.field] || f.field] = f.value; msg = 'Updated'; }
+  if (action === 'addStaff') { W.staff.push({sn:f.sn, rank:f.rank, name:f.name, dhivehi:'', unit:'', dept:f.dept.toUpperCase(), appt:f.appt, postedTo:'', duration:'', posted:f.posted, postout:f.postout, remarks:'', phone:'', off:null, photo:''}); msg = 'Added ' + f.name; }
+  if (action === 'remove') { W.staff = W.staff.filter((s) => s.sn !== f.sn); msg = 'Removed'; }
   const entry = (o) => { const p = person(o.sn); return Object.assign({rank:p.rank, name:p.name, dept:p.dept}, o); };
   const valid = W.offs.filter((o) => person(o.sn));
   const active = valid.filter((o) => (!o.start || o.start <= today) && (!o.end || o.end >= today)).map(entry);
@@ -552,16 +760,15 @@ function demoApi(action, f) {
   const known = groups.flatMap((g) => g.depts), extra = [...new Set(W.staff.map((s) => s.dept))].filter((d) => !known.includes(d));
   if (extra.length) groups.push({name:'ATTACHMENTS', depts:extra});
   const off = W.staff.filter((s) => s.off).length;
-  const offr = ['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT'], wo = ['CWO','WO 4','WO 3','WO 2','WO 1'];
-  const data = {
+  const data = JSON.parse(JSON.stringify({
     me:W.me, today, updated:W.updated, totals:{posted:W.staff.length, on:W.staff.length - off, off},
     categories:Object.keys(CAT).map((c) => ({code:c, label:CAT[c].label, count:W.staff.filter((s) => s.off && s.off.cat === c).length})),
     groups:groups.map((g) => ({name:g.name, rows:g.depts.map((d) => ({dept:d, posted:W.staff.filter((s) => s.dept === d).length, off:W.staff.filter((s) => s.dept === d && s.off).length}))})),
-    ranks:{officers:W.staff.filter((s) => offr.includes(s.rank)).length, wos:W.staff.filter((s) => wo.includes(s.rank)).length, enlisted:W.staff.filter((s) => !offr.includes(s.rank) && !wo.includes(s.rank)).length},
+    ranks:{officers:W.staff.filter((s) => OFFICERS.includes(s.rank)).length, wos:W.staff.filter((s) => WOS.includes(s.rank)).length, enlisted:W.staff.filter((s) => !OFFICERS.includes(s.rank) && !WOS.includes(s.rank)).length},
     rankList:['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT','CWO','WO 4','WO 3','WO 2','WO 1','CSM','SM','1SG','SFC','SSGT','SGT','CPL','LCPL','PTE'],
     fields:FIELD_LABELS, staff:W.staff, active, upcoming,
-  };
-  return new Promise((r) => setTimeout(() => r(action === 'load' ? {ok:true, data} : {ok:true, message:msg, data}), 350));
+  }));
+  return new Promise((r) => setTimeout(() => r(action === 'load' ? {ok:true, data} : {ok:true, message:msg, data}), 300));
 }
 
 // ---------- start ----------
@@ -569,7 +776,7 @@ if (tg) {
   tg.ready(); tg.expand();
   try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
   tg.onEvent('themeChanged', applyTheme);
-  tg.BackButton.onClick(closeSheet);
+  tg.BackButton.onClick(() => (stack.length > 1 ? pop() : closeSheet()));
 }
 applyTheme();
 if (DEMO || (tg && tg.initData)) load();
