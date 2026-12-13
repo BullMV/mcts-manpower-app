@@ -238,7 +238,9 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
 /* toast */
 .toast{position:fixed;z-index:40;left:50%;top:calc(var(--top) + 14px);transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.2,1);
   padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center}
-.toast.on{transform:translate(-50%,0)}
+.toast:not(.on){opacity:0;visibility:hidden;pointer-events:none;transition:transform .35s,opacity .2s,visibility 0s .35s}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.toast:empty{display:none}
 /* skeleton */
 .sk{border-radius:var(--r-lg);height:150px;margin-bottom:14px;background:linear-gradient(100deg,var(--glass) 30%,var(--glass-2) 50%,var(--glass) 70%);background-size:300% 100%;animation:sh 1.4s infinite}
 @keyframes sh{to{background-position:-150% 0}}
@@ -327,7 +329,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '15';
+const APP_VERSION = '16';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
