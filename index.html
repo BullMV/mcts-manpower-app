@@ -367,7 +367,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '21';
+const APP_VERSION = '22';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -531,7 +531,34 @@ function linkGate() {
   });
 }
 
+// People without access: request to join right here (the admin gets Approve buttons in Telegram).
+function joinGate(r) {
+  $('#tabs').classList.add('hidden'); $('#fab').classList.add('hidden'); $('#alertBtn').classList.add('hidden');
+  $('#subtitle').textContent = 'Welcome';
+  const box = (inner) => { $('#main').innerHTML = `<div class="view"><div class="glass gate" style="margin-top:6vh"><img class="logo" src="logo.webp" alt="">${inner}</div></div>`; };
+  if (r.join === 'pending') {
+    box(`<h2>Request sent</h2><p>Waiting for the admin to approve you. You'll get a Telegram message from the bot as soon as it's done.</p>
+      <button class="btn ghost" id="jRe" style="margin-top:16px">${ic('refresh')}Check again</button>`);
+    $('#jRe').onclick = () => { haptic('tap'); load(true); };
+    return;
+  }
+  if (r.join === 'declined') { box(`<h2>Request declined</h2><p>${esc(r.message || '')}</p><p>You can ask again tomorrow, or speak to the admin.</p>`); return; }
+  box(`<h2>Request to join</h2><p>Enter your service number. The admin will approve you, usually within minutes.</p>
+    <div class="field" style="margin-top:18px;text-align:left"><label>Service number</label><input class="inp" id="jSn" inputmode="numeric" maxlength="6" placeholder="e.g. 8446"></div>
+    <button class="btn" id="jGo">${ic('paper-plane')}Request to join</button>
+    <button class="btn ghost" id="jNo" style="margin-top:10px">I'm not on the staff list</button>
+    ${r.message && /^❌|^⚠️/.test(r.message) ? `<div class="days" style="margin-top:12px;color:var(--red)">${esc(r.message)}</div>` : ''}`);
+  const send = async (fields) => {
+    document.querySelectorAll('#main .btn').forEach((b) => b.disabled = true);
+    try { const res = await api('requestJoin', fields); haptic(res.join === 'pending' ? 'success' : 'error'); joinGate(res); }
+    catch (e) { toast(e.message, true); document.querySelectorAll('#main .btn').forEach((b) => b.disabled = false); }
+  };
+  $('#jGo').onclick = () => { const sn = $('#jSn').value.trim(); if (!/^\d{3,6}$/.test(sn)) return toast('Enter your service number', true); send({sn}); };
+  $('#jNo').onclick = () => confirmThen('Send a request without a service number?', () => send({notStaff: true}));
+}
+
 function gate(r) {
+  if (r.error === 'not_allowed') return joinGate(r);
   $('#tabs').classList.add('hidden'); $('#fab').classList.add('hidden'); $('#alertBtn').classList.add('hidden');
   $('#subtitle').textContent = '';
   const id = r.id ? `<p>Your Telegram ID: <code>${esc(r.id)}</code></p><p>Send it to the admin to get access.</p>` : '';
@@ -1196,6 +1223,14 @@ $('#alertBtn').onclick = () => { haptic('tap'); stack = []; push(alertSheet); };
 
 // ---------- demo data (made-up people, for previewing outside Telegram with ?demo) ----------
 function demoApi(action, f) {
+  if (new URLSearchParams(location.search).has('stranger')) {
+    window.__dj = window.__dj || '';
+    if (action === 'requestJoin') {
+      if (f.sn && !['1001','1002','1003','1004','1005','1006','1007','1008','1009','1010'].includes(f.sn)) return Promise.resolve({ok:false, error:'not_allowed', join:'', message:'❌ No staff member has service number ' + f.sn + '. Check it and send again.'});
+      window.__dj = 'pending';
+    }
+    return Promise.resolve({ok:false, error:'not_allowed', join: window.__dj, message:''});
+  }
   const today = new Date().toISOString().slice(0, 10), add = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   if (!window.__demo) {
     const st = (sn, rank, name, dept, appt, posted, postout, remarks = '') => ({sn, rank, name, dhivehi:'', unit:'U1', dept, appt, postedTo:'', duration:'1 Yr', posted, postout, remarks, phone:'', off:null, photo:''});
