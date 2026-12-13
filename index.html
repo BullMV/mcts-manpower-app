@@ -327,7 +327,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '14';
+const APP_VERSION = '15';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -551,8 +551,7 @@ function homeView() {
     <div style="flex:1"><b>${pendingPlans().length} leave request${pendingPlans().length === 1 ? '' : 's'} waiting</b><span>Tap to approve or reject</span></div>${arrow}</section>` : ''}
   ${overdue || soon ? `<section class="glass alert tap" data-tab-go="posts" style="margin-top:14px">
     <div class="ic" style="background:${tint('var(--amber)', 22)};color:var(--amber)">${ic('hourglass-end')}</div>
-    <div style="flex:1"><b>${overdue} posting${overdue === 1 ? '' : 's'} overdue</b><span>${soon} due in the next 90 days</span></div>${arrow}</section>` : ''}
-  <div class="credit">Icons: <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">UIcons by Flaticon</a></div>`;
+    <div style="flex:1"><b>${overdue} posting${overdue === 1 ? '' : 's'} overdue</b><span>${soon} due in the next 90 days</span></div>${arrow}</section>` : ''}`;
 }
 
 function shiftsCard() {
