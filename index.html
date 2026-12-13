@@ -78,8 +78,10 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi:before{line-height:1}
 </style>
 <style>
+/* Faruma (The President's Office) for Dhivehi/Thaana only; Latin text keeps the system font. */
+@font-face{font-family:'Faruma';src:url('faruma.woff2') format('woff2');unicode-range:U+0780-07BF,U+060C,U+061B,U+061F,U+FDF2;font-display:swap;size-adjust:118%}
 :root{
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;
+  --font:'Faruma',-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;
   --r-lg:26px;--r-md:18px;--r-sm:12px;
   --green:#34d399;--red:#fb7185;--amber:#fbbf24;--blue:#7aa2ff;--violet:#a78bfa;--cyan:#22d3ee;
   --top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
@@ -322,6 +324,10 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .summary{display:flex;gap:8px;margin:10px 0 4px}
 .summary div{flex:1;padding:11px;border-radius:var(--r-sm);background:var(--glass-2);border:1px solid var(--stroke);text-align:center}
 .summary b{display:block;font-size:19px}.summary span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+/* Dhivehi: each line picks its own direction (Thaana right-to-left, English left-to-right) */
+h1,h2,.sub,.nm,.ds,.tt,.kv b,.tli .n,.status span,.chip,.badge,.empty,.days,.alert b,.alert span,.cta b,.cta span,.hist .d,.hist .t,.toast{unicode-bidi:plaintext}
+.dv{font-family:'Faruma',var(--font);direction:rtl;unicode-bidi:isolate;font-size:21px;line-height:1.7;color:var(--text);opacity:.9;margin-top:2px}
+.inp[dir=rtl]{text-align:right}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--glass-2);padding:2px 7px;border-radius:7px}
 </style>
 </head>
@@ -360,7 +366,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '19';
+const APP_VERSION = '20';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -663,7 +669,17 @@ function postsView() {
     || `<section class="glass"><div class="empty">${ic('calendar')}No posting dates set</div></section>`;
 }
 
+// Text boxes switch to right-to-left automatically when Dhivehi is typed.
+function fixDir(root) {
+  root.querySelectorAll('input:not([type=date]):not([type=range]):not([type=checkbox]):not([type=file]),textarea').forEach((el) => {
+    el.dir = 'auto';
+    if (!el.__dv) { el.__dv = 1; el.addEventListener('input', () => { el.dir = /[\u0780-\u07BF]/.test(el.value) ? 'rtl' : 'auto'; }); }
+    if (/[\u0780-\u07BF]/.test(el.value)) el.dir = 'rtl';
+  });
+}
+
 function bind(root) {
+  fixDir(root);
   root.querySelectorAll('[data-sn]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => personSheet(el.dataset.sn)); });
   root.querySelectorAll('[data-entry]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => entrySheet(Number(el.dataset.entry))); });
   root.querySelectorAll('[data-group]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => listSheet(el.dataset.group)); });
@@ -720,7 +736,7 @@ function personSheet(sn) {
     <div class="profile">
       <div class="bigav">${p ? `<div class="av"><img src="${p}" alt=""></div>` : `<div class="av">${esc(s.rank)}</div>`}
         ${isEditor() ? `<button class="cam" id="pCam" aria-label="Change photo">${ic('camera')}</button>` : ''}</div>
-      <h2>${esc(s.rank)} ${esc(s.name)}</h2><div class="sub">${esc(s.dhivehi)}${s.dhivehi ? ' · ' : ''}SN ${esc(s.sn)}</div>
+      <h2>${esc(s.rank)} ${esc(s.name)}</h2>${s.dhivehi ? `<div class="dv">${esc(s.dhivehi)}</div>` : ''}<div class="sub">SN ${esc(s.sn)}</div>
     </div>
     <div class="status" style="background:${tint(k ? k.color : 'var(--green)', 18)};color:${k ? k.color : 'var(--green)'}">
       ${k ? `${ic(k.icon)}<span>${esc(k.label)} · ${offLine(s.off)}</span>` : `${ic('check-circle')}<span>On parade</span>`}</div>
@@ -1153,6 +1169,7 @@ function demoApi(action, f) {
   const today = new Date().toISOString().slice(0, 10), add = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   if (!window.__demo) {
     const st = (sn, rank, name, dept, appt, posted, postout, remarks = '') => ({sn, rank, name, dhivehi:'', unit:'U1', dept, appt, postedTo:'', duration:'1 Yr', posted, postout, remarks, phone:'', off:null, photo:''});
+    window.DVN = {'1001':'ޙަސަން ޢަލީ','1004':'މަރިޔަމް ލީނާ','1008':'ޢަލީ ރިޔާޒް'};
     window.SHD = {'1001':'2','1002':'1','1003':'','1004':'2','1005':'','1006':'1','1007':'2','1008':'2','1009':'1','1010':'2'};
     window.__demo = {
       me:{id:1, name:'Demo', role:'editor', sn:'1004', approver:true},
@@ -1203,7 +1220,7 @@ function demoApi(action, f) {
   const valid = W.offs.filter((o) => person(o.sn));
   const active = valid.filter((o) => (!o.start || o.start <= today) && (!o.end || o.end >= today)).map(entry);
   const upcoming = valid.filter((o) => o.start > today).map(entry);
-  if (!W.shifted) { W.staff.forEach((s) => s.shift = SHD[s.sn] || ''); W.shifted = 1; }
+  if (!W.shifted) { W.staff.forEach((s) => { s.shift = SHD[s.sn] || ''; s.dhivehi = DVN[s.sn] || ''; }); W.shifted = 1; }
   W.staff.forEach((s) => { s.off = active.find((a) => a.sn === s.sn) || null; s.linked = !!W.linked[s.sn]; });
   W.plans.forEach((x) => { const p = person(x.sn) || {}; Object.assign(x, {rank:p.rank, name:p.name, days:dd(x.start, x.end), mine:x.sn === W.me.sn}); });
   const history = W.past.concat(valid.map((o) => Object.assign({state:'ACTIVE'}, o)));
