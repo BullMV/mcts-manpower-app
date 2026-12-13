@@ -360,7 +360,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '18';
+const APP_VERSION = '19';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -856,7 +856,7 @@ function tasksView() {
   const open = (l) => l.filter(isOpen).length;
   const list = groups[taskSeg];
   const empty = {mine: D.me.sn ? 'No tasks for you' : 'Link your profile (Leave tab) to see tasks for you', gave: 'You haven\'t assigned any tasks', shared: D.seesAllTasks ? 'No other tasks' : 'No tasks shared with you'}[taskSeg];
-  return `<div class="seg glass"><button data-tseg="mine" class="${taskSeg === 'mine' ? 'on' : ''}">For me · ${open(groups.mine)}</button>
+  return `${!D.me.sn ? linkCard() : ''}<div class="seg glass"><button data-tseg="mine" class="${taskSeg === 'mine' ? 'on' : ''}">For me · ${open(groups.mine)}</button>
       <button data-tseg="gave" class="${taskSeg === 'gave' ? 'on' : ''}">I assigned · ${open(groups.gave)}</button>
       <button data-tseg="shared" class="${taskSeg === 'shared' ? 'on' : ''}">${D.seesAllTasks ? 'All others' : 'Shared'} · ${open(groups.shared)}</button></div>
     <section class="glass list">${list.length ? list.map(taskRow).join('') : `<div class="empty">${ic('list-check')}${empty}</div>`}</section>`;
@@ -952,14 +952,17 @@ function leaveView() {
   const pending = pendingPlans();
   const approved = live.filter((p) => p.status === 'APPROVED').sort((a, b) => (a.start < b.start ? -1 : 1));
   const list = (title, arr, empty) => `<div class="label">${title}${arr.length ? ' · ' + arr.length : ''}</div><section class="glass list">${arr.length ? arr.map(planRow).join('') : `<div class="empty" style="padding:18px">${empty}</div>`}</section>`;
-  return `${me || isEditor() ? `<section class="glass cta tap" data-act="plan"><div class="ic">${ic('plane-departure')}</div>
-      <div style="flex:1"><b>Plan ${me && !isEditor() ? 'my' : 'a'} leave</b><span>Pick the dates and send them to the CO</span></div>${ic('angle-small-right')}</section>`
-    : `<section class="glass cta tap" data-act="link"><div class="ic">${ic('link')}</div>
-      <div style="flex:1"><b>Link your profile</b><span>Choose your name once to plan your own leave</span></div>${ic('angle-small-right')}</section>`}
+  return `${!me ? linkCard() : ''}${me || isEditor() ? `<section class="glass cta tap" data-act="plan"><div class="ic">${ic('plane-departure')}</div>
+      <div style="flex:1"><b>Plan ${me && !isEditor() ? 'my' : 'a'} leave</b><span>Pick the dates and send them to the CO</span></div>${ic('angle-small-right')}</section>` : ''}
     ${D.me.approver ? list('Waiting for your approval', pending, 'No requests waiting') : ''}
     ${me || mine.length ? list(me ? 'My leave plans' : 'Plans I made', mine, 'No leave planned yet') : ''}
     ${list('Approved upcoming leave', approved, 'Nothing approved yet')}
     ${!D.me.approver ? list('Waiting for the CO', pending, 'Nothing waiting') : ''}`;
+}
+
+function linkCard() {
+  return `<section class="glass cta tap" data-act="link"><div class="ic">${ic('link')}</div>
+    <div style="flex:1"><b>Link your profile</b><span>Choose your name once, for your own leave, tasks and messages</span></div>${ic('angle-small-right')}</section>`;
 }
 
 function planSheet(id) {
