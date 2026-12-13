@@ -248,6 +248,15 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
 .gate p{color:var(--muted);margin:0 0 6px;line-height:1.5}
 .credit{text-align:center;font-size:11px;color:var(--faint);margin-top:22px}
 .credit a{color:inherit}
+/* shifts */
+.shifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.shiftc{padding:14px 16px;border-radius:var(--r-md)}
+.sh-t{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;color:var(--muted)}
+.shiftc b{display:block;font-size:26px;font-weight:780;margin-top:8px;font-variant-numeric:tabular-nums}
+.shiftc b span{font-size:16px;color:var(--faint);font-weight:650}
+.sh-s{font-size:12px;color:var(--muted);margin-bottom:10px}
+.shiftc .bar{height:6px}
+.spill{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--glass-2);border:1px solid var(--stroke);color:var(--muted);margin-right:4px;vertical-align:1px}
 /* leave */
 .cta{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-bottom:14px}
 .cta .ic{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;flex:none;font-size:19px;color:#fff;background:linear-gradient(180deg,#3d63c9,#2848a0)}
@@ -306,12 +315,14 @@ const CAT = {
 };
 const catOf = (c) => CAT[c] || {label:c, color:'var(--blue)', icon:'calendar'};
 const FIELD_LABELS = {rank:'Rank',name:'Name',dhivehi:'Name (Dhivehi)',unit:'Unit',dept:'Department',appt:'Appointment',
-  postedto:'Posted to',duration:'Duration',posted:'Posted date',postout:'Post out date',remarks:'Remarks',phone:'Phone'};
+  postedto:'Posted to',duration:'Duration',posted:'Posted date',postout:'Post out date',remarks:'Remarks',phone:'Phone',shift:'Duty shift',telegram:'Telegram link'};
+const shiftName = (v) => v ? (/^\d+$/.test(v) ? 'Shift ' + v : v) : 'No shift';
+const shiftKeys = () => [...new Set(D.staff.map((s) => s.shift || ''))].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a < b ? -1 : 1));
 const PLAN_ST = {PENDING:{label:'Waiting for CO',color:'var(--amber)',icon:'hourglass'}, APPROVED:{label:'Approved',color:'var(--green)',icon:'badge-check'},
   REJECTED:{label:'Not approved',color:'var(--red)',icon:'cross-circle'}};
 const OFFICERS = ['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT'], WOS = ['CWO','WO 4','WO 3','WO 2','WO 1'];
 
-let D = null, tab = 'home', offSeg = 'today', query = '', busy = false;
+let D = null, tab = 'home', offSeg = 'today', query = '', shiftFilter = 'all', busy = false;
 const $ = (s) => document.querySelector(s);
 const ic = (n, extra = '') => `<i class="fi fi-rr-${n}" ${extra}></i>`;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -437,7 +448,8 @@ function render() {
     if (keepFocus) { s.focus(); s.setSelectionRange(pos, pos); }
     s.oninput = () => { query = s.value; render(); };
   }
-  document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { offSeg = b.dataset.seg; haptic('tap'); render(); });
+  document.querySelectorAll('.seg button[data-seg]').forEach((b) => b.onclick = () => { offSeg = b.dataset.seg; haptic('tap'); render(); });
+  document.querySelectorAll('.seg button[data-shift]').forEach((b) => b.onclick = () => { shiftFilter = b.dataset.shift; haptic('tap'); render(); });
 }
 
 // Lists the dashboard can open.
@@ -455,6 +467,7 @@ function groupFor(key) {
   const [kind, val] = key.split(':');
   if (kind === 'cat') return {title: catOf(val).label, list: D.staff.filter((s) => s.off && s.off.cat === val)};
   if (kind === 'dept') return {title: val, list: D.staff.filter((s) => s.dept === val), showDept:false};
+  if (kind === 'shift') return {title: shiftName(val), list: D.staff.filter((s) => (s.shift || '') === val)};
   return {title:'', list:[]};
 }
 
@@ -492,6 +505,7 @@ function homeView() {
         const on = r.posted - r.off;
         return `<div class="dept tap" data-group="dept:${esc(r.dept)}"><div class="n">${esc(r.dept)}</div><div class="bar"><div style="width:${on * 100 / r.posted}%"></div></div><div class="c">${on}/${r.posted}</div>${arrow}</div>`; }).join(''); }).join('')}
   </section>
+  ${shiftsCard()}
   <div class="trio" style="margin-top:14px">
     <div class="glass tap" data-group="officers"><b>${D.ranks.officers}</b><span>Officers</span></div>
     <div class="glass tap" data-group="wos"><b>${D.ranks.wos}</b><span>Warrant</span></div>
@@ -506,6 +520,16 @@ function homeView() {
   <div class="credit">Icons: <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">UIcons by Flaticon</a></div>`;
 }
 
+function shiftsCard() {
+  if (!D.staff.some((s) => s.shift)) return '';
+  return `<div class="label">Duty shifts <span class="hint">Tap to see who</span></div>
+  <div class="shifts">${shiftKeys().map((k) => {
+    const list = D.staff.filter((s) => (s.shift || '') === k), on = list.filter((s) => !s.off).length;
+    return `<div class="glass tap shiftc" data-group="shift:${esc(k)}"><div class="sh-t">${ic(k ? 'clock' : 'user')}${esc(shiftName(k))}</div>
+      <b>${on}<span>/${list.length}</span></b><div class="sh-s">on parade</div>
+      <div class="bar"><div style="width:${list.length ? on * 100 / list.length : 0}%"></div></div></div>`; }).join('')}</div>`;
+}
+
 function offLine(e) { return `${e.start ? fmt(e.start) : '…'} → ${e.end ? fmt(e.end) : 'open'}${e.details ? ' · ' + esc(e.details) : ''}`; }
 function catBadge(c) { const k = catOf(c); return `<span class="badge" style="background:${tint(k.color, 20)};color:${k.color}">${ic(k.icon)}${esc(k.label)}</span>`; }
 
@@ -516,7 +540,8 @@ function entryRow(e) {
 }
 
 function personRow(s, showDept = true) {
-  const desc = s.off ? `${catOf(s.off.cat).label} · ${offLine(s.off)}` : [showDept ? s.dept : '', s.appt, s.sn].filter(Boolean).map(esc).join(' · ');
+  const desc = (s.shift ? `<span class="spill">${esc(shiftName(s.shift))}</span>` : '') +
+    (s.off ? `${catOf(s.off.cat).label} · ${offLine(s.off)}` : [showDept ? s.dept : '', s.appt, s.sn].filter(Boolean).map(esc).join(' · '));
   return `<div class="row" data-sn="${esc(s.sn)}">${avatar(s)}
     <div class="m"><div class="nm">${esc(s.rank)} ${esc(s.name)}</div><div class="ds">${desc}</div></div>
     <div class="rt">${s.off ? catBadge(s.off.cat) : '<i class="dot" style="background:var(--green);margin:0"></i>'}</div></div>`;
@@ -532,13 +557,18 @@ function offView() {
 
 function staffView() {
   const q = query.trim().toLowerCase();
-  const list = D.staff.filter((s) => !q || [s.sn, s.name, s.dhivehi, s.rank, s.dept, s.appt].join(' ').toLowerCase().includes(q));
+  const keys = shiftKeys();
+  if (shiftFilter !== 'all' && !keys.includes(shiftFilter)) shiftFilter = 'all';
+  const list = D.staff.filter((s) => (!q || [s.sn, s.name, s.dhivehi, s.rank, s.dept, s.appt, shiftName(s.shift)].join(' ').toLowerCase().includes(q))
+    && (shiftFilter === 'all' || (s.shift || '') === shiftFilter));
   const order = [];
   D.groups.forEach((g) => g.rows.forEach((r) => order.push(r.dept)));
   const byDept = {};
   list.forEach((s) => (byDept[s.dept] = byDept[s.dept] || []).push(s));
   Object.keys(byDept).forEach((d) => { if (!order.includes(d)) order.push(d); });
-  return `<div class="search glass">${ic('search')}<input id="q" placeholder="Search name, SN, rank…" autocomplete="off"></div>
+  const segs = keys.length > 1 || keys[0] ? `<div class="seg glass">${[['all', 'All']].concat(keys.map((k) => [k, shiftName(k)])).map(([k, l]) =>
+      `<button data-shift="${esc(k)}" class="${shiftFilter === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>` : '';
+  return `<div class="search glass">${ic('search')}<input id="q" placeholder="Search name, SN, rank…" autocomplete="off"></div>${segs}
     ${order.filter((d) => byDept[d]).map((d) => `<div class="label">${esc(d)} · ${byDept[d].length}</div>
     <section class="glass list">${byDept[d].map((s) => personRow(s, false)).join('')}</section>`).join('')
     || `<section class="glass"><div class="empty">${ic('search')}No one found</div></section>`}`;
@@ -617,7 +647,7 @@ function personSheet(sn) {
     </div>
     <div class="status" style="background:${tint(k ? k.color : 'var(--green)', 18)};color:${k ? k.color : 'var(--green)'}">
       ${k ? `${ic(k.icon)}<span>${esc(k.label)} · ${offLine(s.off)}</span>` : `${ic('check-circle')}<span>On parade</span>`}</div>
-    <div class="kv">${kv('building', 'Department', s.dept)}${kv('briefcase', 'Appointment', s.appt)}${kv('shield-check', 'Unit', s.unit)}${kv('marker', 'Posted to', s.postedTo)}
+    <div class="kv">${kv('building', 'Department', s.dept)}${kv('briefcase', 'Appointment', s.appt)}${kv('clock', 'Duty shift', s.shift ? shiftName(s.shift) : '')}${kv('shield-check', 'Unit', s.unit)}${kv('marker', 'Posted to', s.postedTo)}
       ${kv('calendar', 'Posted', fmtY(s.posted))}${kv('hourglass-end', overdue ? 'Post out · overdue' : 'Post out', fmtY(s.postout))}${kv('clock', 'Duration', s.duration)}${kv('phone-call', 'Phone', s.phone)}${kv('comment-alt', 'Remarks', s.remarks, true)}</div>
     ${historyBlock(s.sn)}
     ${isEditor() ? `<div class="actions">
@@ -815,14 +845,17 @@ function offForm(sn) {
 
 function editForm(sn) {
   const s = D.staff.find((x) => x.sn === sn);
-  const cur = {rank:s.rank,name:s.name,dhivehi:s.dhivehi,unit:s.unit,dept:s.dept,appt:s.appt,postedto:s.postedTo,duration:s.duration,posted:s.posted,postout:s.postout,remarks:s.remarks,phone:s.phone};
+  const cur = {rank:s.rank,name:s.name,dhivehi:s.dhivehi,unit:s.unit,dept:s.dept,appt:s.appt,postedto:s.postedTo,duration:s.duration,posted:s.posted,postout:s.postout,remarks:s.remarks,phone:s.phone,shift:s.shift,telegram:''};
   form(head('Edit details', `${esc(s.rank)} ${esc(s.name)}`) + `
     <div class="field"><label>Field</label><select class="inp" id="eF">${Object.keys(D.fields).map((f) => `<option value="${f}">${FIELD_LABELS[f] || f}</option>`).join('')}</select></div>
     <div class="field"><label>New value</label><div id="eVwrap"></div></div>
     <button class="btn" id="eGo">${ic('check')}Save</button>`, () => {
     const draw = () => {
       const f = $('#eF').value, v = cur[f] || '';
-      $('#eVwrap').innerHTML = f === 'rank' ? `<select class="inp" id="eV">${D.rankList.map((r) => `<option ${r === v ? 'selected' : ''}>${r}</option>`).join('')}</select>`
+      const shifts = [...new Set(['1', '2', '3'].concat(D.staff.map((x) => x.shift).filter(Boolean)))].sort();
+      $('#eVwrap').innerHTML = f === 'shift' ? `<select class="inp" id="eV"><option value="">No shift</option>${shifts.map((k) => `<option value="${esc(k)}" ${k === v ? 'selected' : ''}>${esc(shiftName(k))}</option>`).join('')}</select>`
+        : f === 'telegram' ? `<input class="inp" id="eV" inputmode="numeric" placeholder="Telegram ID, or leave empty to unlink">`
+        : f === 'rank' ? `<select class="inp" id="eV">${D.rankList.map((r) => `<option ${r === v ? 'selected' : ''}>${r}</option>`).join('')}</select>`
         : (f === 'posted' || f === 'postout') ? `<input class="inp" type="date" id="eV" value="${esc(v)}">`
         : `<input class="inp" id="eV" value="${esc(v)}" maxlength="120" ${f === 'phone' ? 'inputmode="tel"' : ''}>`;
     };
@@ -882,6 +915,7 @@ function demoApi(action, f) {
   const today = new Date().toISOString().slice(0, 10), add = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   if (!window.__demo) {
     const st = (sn, rank, name, dept, appt, posted, postout, remarks = '') => ({sn, rank, name, dhivehi:'', unit:'U1', dept, appt, postedTo:'', duration:'1 Yr', posted, postout, remarks, phone:'', off:null, photo:''});
+    window.SHD = {'1001':'2','1002':'1','1003':'','1004':'2','1005':'','1006':'1','1007':'2','1008':'2','1009':'1','1010':'2'};
     window.__demo = {
       me:{id:1, name:'Demo', role:'editor', sn:'1004', approver:true}, today, updated:'09:41', photos:{}, linked:{'1004':1},
       plans:[{id:1,sn:'1008',start:add(10),end:add(16),note:'Addu',status:'PENDING',by:'Ali Riyaz'},{id:2,sn:'1004',start:add(30),end:add(34),note:'Family',status:'APPROVED',by:'Demo',decidedBy:'CO',decidedAt:today,decisionNote:'Enjoy',offId:50}],
@@ -918,6 +952,7 @@ function demoApi(action, f) {
   const valid = W.offs.filter((o) => person(o.sn));
   const active = valid.filter((o) => (!o.start || o.start <= today) && (!o.end || o.end >= today)).map(entry);
   const upcoming = valid.filter((o) => o.start > today).map(entry);
+  if (!W.shifted) { W.staff.forEach((s) => s.shift = SHD[s.sn] || ''); W.shifted = 1; }
   W.staff.forEach((s) => { s.off = active.find((a) => a.sn === s.sn) || null; s.linked = !!W.linked[s.sn]; });
   W.plans.forEach((x) => { const p = person(x.sn) || {}; Object.assign(x, {rank:p.rank, name:p.name, days:dd(x.start, x.end), mine:x.sn === W.me.sn}); });
   const history = W.past.concat(valid.map((o) => Object.assign({state:'ACTIVE'}, o)));
