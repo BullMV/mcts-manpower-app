@@ -11,6 +11,9 @@
 /* UIcons by Flaticon (https://www.flaticon.com/uicons) — only the icons this app uses */
 @font-face { font-family: "uicons-regular-rounded"; src: url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.woff2") format("woff2"), url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.woff") format("woff"), url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.eot#iefix") format("embedded-opentype"); font-display: swap; }
 i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:before, span[class*="fi-rr-"]:before { font-family: uicons-regular-rounded !important; font-style: normal; font-weight: normal !important; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.fi-rr-1:before{content:"\e003"}
+.fi-rr-2:before{content:"\e007"}
+.fi-rr-3:before{content:"\e009"}
 .fi-rr-a:before{content:"\e01d"}
 .fi-rr-angle-small-right:before{content:"\e092"}
 .fi-rr-arrow-left:before{content:"\e0e6"}
@@ -40,9 +43,9 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-info:before{content:"\ea4f"}
 .fi-rr-leave:before{content:"\eb19"}
 .fi-rr-link:before{content:"\eb4e"}
+.fi-rr-list-check:before{content:"\eb5d"}
 .fi-rr-lock:before{content:"\eb79"}
 .fi-rr-marker:before{content:"\ebce"}
-.fi-rr-mobile-notch:before{content:"\ec53"}
 .fi-rr-open:before{content:"\ed32"}
 .fi-rr-paper-plane:before{content:"\ed67"}
 .fi-rr-pencil:before{content:"\edaa"}
@@ -61,6 +64,7 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-staff:before{content:"\f19e"}
 .fi-rr-stethoscope:before{content:"\f1c3"}
 .fi-rr-tap:before{content:"\f24c"}
+.fi-rr-tasks:before{content:"\f252"}
 .fi-rr-time-past:before{content:"\f2b3"}
 .fi-rr-trash:before{content:"\f31c"}
 .fi-rr-umbrella-beach:before{content:"\f388"}
@@ -69,6 +73,7 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-user-add:before{content:"\f3aa"}
 .fi-rr-user-slash:before{content:"\f3f3"}
 .fi-rr-users:before{content:"\f404"}
+.fi-rr-v:before{content:"\f415"}
 .fi{display:inline-flex;line-height:1}
 .fi:before{line-height:1}
 </style>
@@ -273,6 +278,28 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
 .aimg .sk{margin:0;height:220px;border-radius:0}
 .ahint{font-size:12px;color:var(--faint);text-align:center;margin:8px 0 2px}
 .preview-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);margin:0 4px 8px}
+/* tasks */
+.trow{display:flex;gap:12px;padding:12px;border-radius:var(--r-md);cursor:pointer;align-items:flex-start}
+.trow:active{background:var(--glass-2)}
+.trow+.trow{border-top:1px solid var(--track)}
+.pdot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:6px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 18%,transparent);background:currentColor}
+.trow .m{flex:1;min-width:0}.trow .tt{font-weight:650;font-size:15px;line-height:1.3}
+.trow .ds{font-size:12.5px;color:var(--muted);margin-top:3px}
+.trow .bar{height:5px;margin-top:8px}
+.trow.done{opacity:.55}.trow.done .tt{text-decoration:line-through}
+.overdue{color:var(--red);font-weight:700}
+.tl{position:relative;margin:6px 0 4px;padding-left:18px}
+.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--track);border-radius:2px}
+.tli{position:relative;padding:4px 0 12px}
+.tli:before{content:"";position:absolute;left:-17px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px var(--base)}
+.tli .h{font-size:12.5px;color:var(--muted)}.tli .h b{color:var(--text)}
+.tli .n{font-size:14px;margin-top:2px;white-space:pre-wrap}
+.checks{max-height:240px;overflow:auto;border-radius:var(--r-md);border:1px solid var(--stroke);background:var(--glass-2)}
+.checks label{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:14px}
+.checks label+label{border-top:1px solid var(--track)}
+.checks input{width:18px;height:18px;accent-color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.pct{font-size:28px;font-weight:780;text-align:center;margin:2px 0 6px}
 /* shifts */
 .shifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .shiftc{padding:14px 16px;border-radius:var(--r-md)}
@@ -313,10 +340,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gl
 
 <nav class="tabs glass hidden" id="tabs">
   <button data-tab="home" class="on"><i class="fi fi-rr-home"></i>Status</button>
-  <button data-tab="off"><i class="fi fi-rr-calendar-clock"></i>Off parade</button>
+  <button data-tab="off"><i class="fi fi-rr-calendar-clock"></i>Off</button>
   <button data-tab="leave"><i class="fi fi-rr-plane-departure"></i>Leave</button>
+  <button data-tab="tasks"><i class="fi fi-rr-list-check"></i>Tasks</button>
   <button data-tab="staff"><i class="fi fi-rr-users"></i>Staff</button>
-  <button data-tab="posts"><i class="fi fi-rr-hourglass-end"></i>Postings</button>
+  <button data-tab="posts"><i class="fi fi-rr-hourglass-end"></i>Posts</button>
 </nav>
 <button class="fab hidden" id="fab" aria-label="Add"><i class="fi fi-rr-plus"></i></button>
 <input type="file" id="photoInput" accept="image/*" class="hidden">
@@ -332,7 +360,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '17';
+const APP_VERSION = '18';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -361,6 +389,7 @@ const PLAN_ST = {PENDING:{label:'Waiting for CO',color:'var(--amber)',icon:'hour
   REJECTED:{label:'Not approved',color:'var(--red)',icon:'cross-circle'}};
 const OFFICERS = ['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT'], WOS = ['CWO','WO 4','WO 3','WO 2','WO 1'];
 
+let taskSeg = 'mine';
 let D = null, tab = 'home', offSeg = 'today', query = '', shiftFilter = 'all', busy = false;
 const $ = (s) => document.querySelector(s);
 const ic = (n, extra = '') => `<i class="fi fi-rr-${n}" ${extra}></i>`;
@@ -439,7 +468,11 @@ async function load(spin) {
   try {
     const r = await api('load');
     if (!r.ok) return gate(r);
-    D = r.data; render(); refreshSheet(); syncPhotos();
+    D = r.data;
+    if (!window.__deep) { window.__deep = 1; const q = new URLSearchParams(location.search);
+      if (q.get('tab') && ['home','off','leave','tasks','staff','posts'].includes(q.get('tab'))) tab = q.get('tab');
+      if (q.get('task')) { render(); stack = []; push(() => taskSheet(Number(q.get('task')))); } }
+    render(); refreshSheet(); syncPhotos();
   } catch (e) {
     if (!D) gate({message: 'Could not connect. Check your internet and tap refresh.'});
     else toast('Could not refresh: ' + e.message, true);
@@ -477,8 +510,8 @@ function render() {
   $('#subtitle').textContent = fmt(D.today, {weekday:'short',day:'numeric',month:'short'}) + ' · updated ' + D.updated;
   drawAlertBadge();
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-  $('#fab').classList.toggle('hidden', tab === 'posts' || (!isEditor() && !(tab === 'leave' && D.me.sn)));
-  const html = {home: homeView, off: offView, leave: leaveView, staff: staffView, posts: postsView}[tab]();
+  $('#fab').classList.toggle('hidden', tab === 'posts' || (!isEditor() && !(tab === 'leave' && D.me.sn) && tab !== 'tasks'));
+  const html = {home: homeView, off: offView, leave: leaveView, tasks: tasksView, staff: staffView, posts: postsView}[tab]();
   const keepFocus = tab === 'staff' && document.activeElement && document.activeElement.id === 'q';
   const pos = keepFocus ? document.activeElement.selectionStart : 0;
   $('#main').innerHTML = `<div class="${keepFocus ? '' : 'view'}">${html}</div>`;
@@ -489,6 +522,7 @@ function render() {
     s.oninput = () => { query = s.value; render(); };
   }
   document.querySelectorAll('.seg button[data-seg]').forEach((b) => b.onclick = () => { offSeg = b.dataset.seg; haptic('tap'); render(); });
+  document.querySelectorAll('.seg button[data-tseg]').forEach((b) => b.onclick = () => { taskSeg = b.dataset.tseg; haptic('tap'); render(); });
   document.querySelectorAll('.seg button[data-shift]').forEach((b) => b.onclick = () => { shiftFilter = b.dataset.shift; haptic('tap'); render(); });
 }
 
@@ -551,6 +585,9 @@ function homeView() {
     <div class="glass tap" data-group="wos"><b>${D.ranks.wos}</b><span>Warrant</span></div>
     <div class="glass tap" data-group="enlisted"><b>${D.ranks.enlisted}</b><span>Enlisted</span></div>
   </div>
+  ${myOpenTasks().length ? `<section class="glass alert tap" data-tab-go="tasks" style="margin-top:14px">
+    <div class="ic" style="background:${tint('var(--violet)', 22)};color:var(--violet)">${ic('list-check')}</div>
+    <div style="flex:1"><b>${myOpenTasks().length} task${myOpenTasks().length === 1 ? '' : 's'} for you</b><span>${myOpenTasks().filter((t) => t.due && t.due < D.today).length} overdue · tap to update</span></div>${arrow}</section>` : ''}
   ${D.me.approver && pendingPlans().length ? `<section class="glass alert tap" data-tab-go="leave" style="margin-top:14px">
     <div class="ic" style="background:${tint('var(--blue)', 22)};color:var(--blue)">${ic('plane-departure')}</div>
     <div style="flex:1"><b>${pendingPlans().length} leave request${pendingPlans().length === 1 ? '' : 's'} waiting</b><span>Tap to approve or reject</span></div>${arrow}</section>` : ''}
@@ -630,6 +667,7 @@ function bind(root) {
   root.querySelectorAll('[data-sn]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => personSheet(el.dataset.sn)); });
   root.querySelectorAll('[data-entry]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => entrySheet(Number(el.dataset.entry))); });
   root.querySelectorAll('[data-group]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => listSheet(el.dataset.group)); });
+  root.querySelectorAll('[data-task]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => taskSheet(Number(el.dataset.task))); });
   root.querySelectorAll('[data-plan]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => planSheet(Number(el.dataset.plan))); });
   root.querySelectorAll('[data-act]').forEach((el) => el.onclick = () => { haptic('tap'); ({plan: () => planForm(), link: linkForm})[el.dataset.act](); });
   root.querySelectorAll('[data-tab-go]').forEach((el) => el.onclick = () => switchTab(el.dataset.tabGo));
@@ -793,6 +831,107 @@ function alertSheet() {
     <span class="preview-tag hidden" id="aTag">Preview · not set yet</span>
     <div class="aimg" id="aImg"></div>
     <div class="ahint">Tap the page to zoom in</div>`;
+}
+
+// ---------- tasks ----------
+const PRI = {LOW:{label:'Low', color:'var(--faint)'}, NORMAL:{label:'Normal', color:'var(--blue)'}, HIGH:{label:'High', color:'var(--amber)'}, URGENT:{label:'Urgent', color:'var(--red)'}};
+const TST = {OPEN:{label:'Open', color:'var(--blue)'}, IN_PROGRESS:{label:'In progress', color:'var(--amber)'}, DONE:{label:'Done', color:'var(--green)'}, CANCELLED:{label:'Cancelled', color:'var(--faint)'}};
+const isOpen = (t) => t.status !== 'DONE' && t.status !== 'CANCELLED';
+const myOpenTasks = () => (D.tasks || []).filter((t) => t.mine && isOpen(t));
+const taskSort = (a, b) => (isOpen(b) - isOpen(a)) || ((a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0)
+  || Object.keys(PRI).indexOf(b.priority) - Object.keys(PRI).indexOf(a.priority);
+function taskRow(t) {
+  const p = PRI[t.priority] || PRI.NORMAL, s = TST[t.status] || TST.OPEN, late = isOpen(t) && t.due && t.due < D.today;
+  const who = t.mine ? `From ${esc(t.by)}` : `To ${esc(t.to)}`;
+  return `<div class="trow ${isOpen(t) ? '' : 'done'}" data-task="${t.id}"><span class="pdot" style="color:${p.color}" title="${p.label} priority"></span>
+    <div class="m"><div class="tt">${esc(t.title)}</div>
+      <div class="ds">${who}${t.due ? ` · <span class="${late ? 'overdue' : ''}">${late ? 'overdue ' : 'due '}${fmt(t.due)}</span>` : ''}</div>
+      ${isOpen(t) ? `<div class="bar"><div style="width:${t.progress}%"></div></div>` : ''}</div>
+    <span class="badge" style="background:${tint(s.color, 18)};color:${s.color}">${t.status === 'IN_PROGRESS' ? t.progress + '%' : s.label}</span></div>`;
+}
+function tasksView() {
+  const all = (D.tasks || []).slice().sort(taskSort);
+  const groups = {mine: all.filter((t) => t.mine), gave: all.filter((t) => t.owner && !t.mine), shared: all.filter((t) => !t.mine && !t.owner)};
+  if (!groups[taskSeg]) taskSeg = 'mine';
+  const open = (l) => l.filter(isOpen).length;
+  const list = groups[taskSeg];
+  const empty = {mine: D.me.sn ? 'No tasks for you' : 'Link your profile (Leave tab) to see tasks for you', gave: 'You haven\'t assigned any tasks', shared: D.seesAllTasks ? 'No other tasks' : 'No tasks shared with you'}[taskSeg];
+  return `<div class="seg glass"><button data-tseg="mine" class="${taskSeg === 'mine' ? 'on' : ''}">For me · ${open(groups.mine)}</button>
+      <button data-tseg="gave" class="${taskSeg === 'gave' ? 'on' : ''}">I assigned · ${open(groups.gave)}</button>
+      <button data-tseg="shared" class="${taskSeg === 'shared' ? 'on' : ''}">${D.seesAllTasks ? 'All others' : 'Shared'} · ${open(groups.shared)}</button></div>
+    <section class="glass list">${list.length ? list.map(taskRow).join('') : `<div class="empty">${ic('list-check')}${empty}</div>`}</section>`;
+}
+function visLabel(t) {
+  if (t.visibility === 'ALL') return 'Everyone';
+  if (t.visibility === 'CHOSEN') return 'Us + ' + t.viewers.map((sn) => { const s = D.staff.find((x) => x.sn === sn); return s ? s.rank + ' ' + s.name : sn; }).join(', ');
+  return 'Only assigner and assignee';
+}
+function taskSheet(id) {
+  const t = (D.tasks || []).find((x) => x.id === id);
+  if (!t) return head('Task') + `<div class="empty">${ic('list-check')}This task isn't visible to you</div>`;
+  const p = PRI[t.priority] || PRI.NORMAL, s = TST[t.status] || TST.OPEN, late = isOpen(t) && t.due && t.due < D.today;
+  setTimeout(() => {
+    if ($('#tProg')) $('#tProg').onclick = () => progressForm(t);
+    if ($('#tEdit')) $('#tEdit').onclick = () => taskForm(t);
+    if ($('#tCancel')) $('#tCancel').onclick = () => confirmThen('Cancel this task?', () => edit('cancelTask', {id}, 'Task cancelled', true));
+    if ($('#tTo')) $('#tTo').onclick = () => push(() => personSheet(t.toSn));
+  }, 0);
+  const when = (ms) => new Date(ms).toLocaleString('en-GB', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
+  return head(esc(t.title), `Task #${t.id}`) + `
+    <div class="status" style="background:${tint(s.color, 18)};color:${s.color}">${ic(t.status === 'DONE' ? 'check-circle' : t.status === 'CANCELLED' ? 'cross-circle' : 'list-check')}<span>${s.label} · ${t.progress}%</span></div>
+    ${isOpen(t) ? `<div class="bar" style="margin:-4px 2px 14px"><div style="width:${t.progress}%"></div></div>` : ''}
+    <div class="kv">${kv('user', 'Assigned by', t.by)}${kv('user', 'Assigned to', t.to)}
+      ${kv('calendar', late ? 'Due · overdue' : 'Due', t.due ? fmtY(t.due) : 'No due date')}${kv('exclamation', 'Priority', p.label)}
+      ${kv('comment-alt', 'Details', t.details, true)}${kv('users', 'Who can see', visLabel(t), true)}</div>
+    <div class="label" style="margin-top:4px">${ic('time-past')}Progress</div>
+    <section class="glass card" style="padding:12px 16px">${t.updates.length ? `<div class="tl">${t.updates.slice().reverse().map((u) =>
+      `<div class="tli"><div class="h"><b>${esc(u.by)}</b> · ${u.progress}% · ${when(u.at)}</div>${u.note ? `<div class="n">${esc(u.note)}</div>` : ''}</div>`).join('')}</div>`
+      : '<div class="empty" style="padding:12px">No updates yet</div>'}</section>
+    <div class="actions">
+      ${(t.mine || t.owner) && isOpen(t) ? `<button class="btn" id="tProg">${ic('pencil')}Add progress</button>` : ''}
+      ${t.owner && isOpen(t) ? `<button class="btn ghost" id="tEdit">${ic('pencil')}Edit or reassign</button><button class="btn ghost red" id="tCancel">${ic('cross-circle')}Cancel task</button>` : ''}
+      <button class="btn ghost" id="tTo">${ic('user')}View ${esc(t.to)}</button></div>`;
+}
+function progressForm(t) {
+  form(head('Add progress', esc(t.title)) + `
+    <div class="pct" id="pPct">${t.progress}%</div>
+    <input type="range" id="pR" min="0" max="100" step="5" value="${t.progress}">
+    <div class="field" style="margin-top:14px"><label>What was done (optional)</label><textarea class="inp" id="pN" rows="3" maxlength="500" placeholder="e.g. Racks 1–4 cleaned, waiting for oil"></textarea></div>
+    <button class="btn" id="pGo">${ic('check')}Save progress</button>
+    <button class="btn ghost" id="pDone" style="color:var(--green)">${ic('check-circle')}Mark as done</button>`, () => {
+    $('#pR').oninput = () => { $('#pPct').textContent = $('#pR').value + '%'; };
+    $('#pGo').onclick = async () => { if (await edit('taskProgress', {id: t.id, progress: Number($('#pR').value), note: $('#pN').value.trim()}, null, true)) pop(); };
+    $('#pDone').onclick = () => confirmThen('Mark this task as done?', async () => { if (await edit('taskProgress', {id: t.id, done: true, progress: 100, note: $('#pN').value.trim()}, 'Task done', true)) pop(); });
+  });
+}
+function taskForm(t) {
+  let pri = t ? t.priority : 'NORMAL', vis = t ? t.visibility : 'PRIVATE';
+  const chosen = new Set(t ? t.viewers : []);
+  form(head(t ? 'Edit task' : 'New task', t ? `#${t.id}` : 'The person gets a Telegram message') + `
+    <div class="field"><label>Task</label><input class="inp" id="kT" maxlength="160" placeholder="e.g. Prepare range card for Thursday" value="${t ? esc(t.title) : ''}"></div>
+    <div class="field"><label>Details (optional)</label><textarea class="inp" id="kD" rows="2" maxlength="1000">${t ? esc(t.details) : ''}</textarea></div>
+    <div class="field"><label>Assign to</label><select class="inp" id="kTo"><option value="">Choose…</option>${D.staff.map((s) =>
+      `<option value="${esc(s.sn)}" ${t && t.toSn === s.sn ? 'selected' : ''}>${esc(s.rank)} ${esc(s.name)} · ${esc(s.sn)}${s.linked ? '' : ' (no Telegram)'}</option>`).join('')}</select></div>
+    <div class="two"><div class="field"><label>Due date</label><input class="inp" type="date" id="kDue" value="${t ? t.due : ''}"></div>
+      <div class="field"><label>Priority</label><select class="inp" id="kP">${Object.keys(PRI).map((k) => `<option value="${k}" ${k === pri ? 'selected' : ''}>${PRI[k].label}</option>`).join('')}</select></div></div>
+    <div class="field"><label>Who can see this task</label><div class="pick" id="kV">
+      <button data-v="PRIVATE">${ic('lock')}Only us</button><button data-v="CHOSEN">${ic('users')}Chosen people</button><button data-v="ALL">${ic('building')}Everyone</button></div></div>
+    <div class="field hidden" id="kVwrap"><div class="checks">${D.staff.map((s) => `<label><input type="checkbox" value="${esc(s.sn)}" ${chosen.has(s.sn) ? 'checked' : ''}>${esc(s.rank)} ${esc(s.name)}</label>`).join('')}</div></div>
+    <div class="days">You and the person doing it can always see it. The admin and CO can see all tasks.</div>
+    <button class="btn" id="kGo">${ic(t ? 'check' : 'paper-plane')}${t ? 'Save changes' : 'Assign task'}</button>`, () => {
+    const drawVis = () => { document.querySelectorAll('#kV button').forEach((b) => b.classList.toggle('on', b.dataset.v === vis)); $('#kVwrap').classList.toggle('hidden', vis !== 'CHOSEN'); };
+    document.querySelectorAll('#kV button').forEach((b) => b.onclick = () => { vis = b.dataset.v; haptic('tap'); drawVis(); });
+    drawVis();
+    $('#kGo').onclick = async () => {
+      const f = {title: $('#kT').value.trim(), details: $('#kD').value.trim(), toSn: $('#kTo').value, due: $('#kDue').value, priority: $('#kP').value,
+        visibility: vis, viewers: [...document.querySelectorAll('#kVwrap input:checked')].map((x) => x.value)};
+      if (!f.title) return toast('Write the task', true);
+      if (!f.toSn) return toast('Choose who it is for', true);
+      if (vis === 'CHOSEN' && !f.viewers.length) return toast('Tick at least one person, or pick "Only us"', true);
+      if (t) { if (await edit('editTask', Object.assign({id: t.id}, f), 'Task updated', true)) pop(); }
+      else edit('addTask', f);
+    };
+  });
 }
 
 // ---------- leave plans ----------
@@ -1001,7 +1140,7 @@ function toast(msg, bad) {
 function switchTab(t) { tab = t; haptic('tap'); window.scrollTo({top: 0}); render(); }
 
 document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
-$('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : tab === 'leave' ? planForm() : offForm(''); };
+$('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : tab === 'leave' ? planForm() : tab === 'tasks' ? taskForm() : offForm(''); };
 $('#scrim').onclick = closeSheet;
 $('#refresh').onclick = () => { haptic('tap'); load(true); };
 $('#alertBtn').onclick = () => { haptic('tap'); stack = []; push(alertSheet); };
@@ -1013,7 +1152,12 @@ function demoApi(action, f) {
     const st = (sn, rank, name, dept, appt, posted, postout, remarks = '') => ({sn, rank, name, dhivehi:'', unit:'U1', dept, appt, postedTo:'', duration:'1 Yr', posted, postout, remarks, phone:'', off:null, photo:''});
     window.SHD = {'1001':'2','1002':'1','1003':'','1004':'2','1005':'','1006':'1','1007':'2','1008':'2','1009':'1','1010':'2'};
     window.__demo = {
-      me:{id:1, name:'Demo', role:'editor', sn:'1004', approver:true}, alert:{code:'GREEN', setBy:'', setAt:0}, today, updated:'09:41', photos:{}, linked:{'1004':1},
+      me:{id:1, name:'Demo', role:'editor', sn:'1004', approver:true},
+      tasks:[{id:1,title:'Prepare range card for Thursday',details:'Lanes 1–6, 50 m',by:'MAJ Moosa Rasheed',bySn:'1005',toSn:'1004',to:'CPL Mariyam Leena',due:add(2),priority:'HIGH',status:'IN_PROGRESS',progress:40,visibility:'ALL',viewers:[],mine:true,owner:false,
+        updates:[{at:Date.now()-864e5,by:'CPL Mariyam Leena',progress:40,note:'Lanes 1–3 measured'}]},
+        {id:2,title:'Update weapon register',details:'',by:'CPL Mariyam Leena',bySn:'1004',toSn:'1008',to:'SFC Ali Riyaz',due:add(-1),priority:'URGENT',status:'OPEN',progress:0,visibility:'PRIVATE',viewers:[],mine:false,owner:true,updates:[]},
+        {id:3,title:'Book classroom for course',details:'',by:'LTC Hassan Ali',bySn:'1001',toSn:'1003',to:'CPT Ahmed Shifau',due:add(5),priority:'NORMAL',status:'DONE',progress:100,visibility:'CHOSEN',viewers:['1004'],mine:false,owner:false,
+        updates:[{at:Date.now()-2*864e5,by:'CPT Ahmed Shifau',progress:100,note:'Room 2 booked'}]}], alert:{code:'GREEN', setBy:'', setAt:0}, today, updated:'09:41', photos:{}, linked:{'1004':1},
       plans:[{id:1,sn:'1008',start:add(10),end:add(16),note:'Addu',status:'PENDING',by:'Ali Riyaz'},{id:2,sn:'1004',start:add(30),end:add(34),note:'Family',status:'APPROVED',by:'Demo',decidedBy:'CO',decidedAt:today,decisionNote:'Enjoy',offId:50}],
       past:[{id:90,sn:'1004',cat:'LEAVE',start:add(-200),end:add(-190),details:'Malé',state:'ENDED'},{id:91,sn:'1004',cat:'MEDICAL',start:add(-60),end:add(-58),details:'',state:'ENDED'},{id:92,sn:'1008',cat:'COURSE',start:add(-90),end:add(-70),details:'Instructor course',state:'ENDED'}],
       staff:[st('1001','LTC','Hassan Ali','CMD GP','CO',add(-100),add(600)), st('1002','SM','Ibrahim Zahir','CMD GP','SEL',add(-700),add(-12),'To be posted out'),
@@ -1034,6 +1178,12 @@ function demoApi(action, f) {
   if (action === 'setPhoto') { const v = String(Date.now()); W.photos[f.sn] = {v, data:f.data}; person(f.sn).photo = v; msg = 'Photo saved'; }
   if (action === 'removePhoto') { delete W.photos[f.sn]; person(f.sn).photo = ''; msg = 'Photo removed'; }
   const P = (id) => W.plans.find((x) => x.id === id), dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+  if (action === 'addTask') { const to = person(f.toSn); W.tasks.push({id: W.next++, title: f.title, details: f.details, by: 'Demo', bySn: W.me.sn, toSn: f.toSn, to: to.rank + ' ' + to.name, due: f.due, priority: f.priority, status: 'OPEN', progress: 0,
+    visibility: f.visibility, viewers: f.viewers || [], mine: f.toSn === W.me.sn, owner: true, updates: []}); msg = 'Task assigned to ' + to.rank + ' ' + to.name; }
+  if (action === 'taskProgress') { const x = W.tasks.find((y) => y.id === f.id); const p = f.done ? 100 : f.progress; x.progress = p; x.status = p >= 100 ? 'DONE' : p > 0 ? 'IN_PROGRESS' : 'OPEN';
+    x.updates.push({at: Date.now(), by: 'Demo', progress: p, note: f.note}); msg = 'Progress saved'; }
+  if (action === 'editTask') { const x = W.tasks.find((y) => y.id === f.id); const to = person(f.toSn); Object.assign(x, f, {to: to.rank + ' ' + to.name}); msg = 'Task updated'; }
+  if (action === 'cancelTask') { const x = W.tasks.find((y) => y.id === f.id); x.status = 'CANCELLED'; msg = 'Task cancelled'; }
   if (action === 'linkMe') { W.linked[f.sn] = 1; W.me.sn = f.sn; msg = 'Profile linked'; }
   if (action === 'planLeave') { W.plans.push({id:W.next++, sn:f.sn, start:f.start, end:f.end, note:f.note, status:'PENDING', by:W.me.name}); msg = 'Sent to the CO'; }
   if (action === 'editPlan') { const x = P(f.id); if (x.offId) W.offs = W.offs.filter((o) => o.id !== x.offId); Object.assign(x, {start:f.start, end:f.end, note:f.note, status:'PENDING', decidedBy:'', decisionNote:'', offId:0}); msg = 'Leave plan updated'; }
@@ -1064,7 +1214,7 @@ function demoApi(action, f) {
     groups:groups.map((g) => ({name:g.name, rows:g.depts.map((d) => ({dept:d, posted:W.staff.filter((s) => s.dept === d).length, off:W.staff.filter((s) => s.dept === d && s.off).length}))})),
     ranks:{officers:W.staff.filter((s) => OFFICERS.includes(s.rank)).length, wos:W.staff.filter((s) => WOS.includes(s.rank)).length, enlisted:W.staff.filter((s) => !OFFICERS.includes(s.rank) && !WOS.includes(s.rank)).length},
     rankList:['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT','CWO','WO 4','WO 3','WO 2','WO 1','CSM','SM','1SG','SFC','SSGT','SGT','CPL','LCPL','PTE'],
-    fields:FIELD_LABELS, staff:W.staff, active, upcoming, plans:W.plans, history, alert:W.alert, canSetAlert:true,
+    fields:FIELD_LABELS, staff:W.staff, active, upcoming, plans:W.plans, history, alert:W.alert, canSetAlert:true, tasks:W.tasks, seesAllTasks:true,
     alertLevels:[['RED-2','Red 2','red','2'],['RED-1','Red 1','red','1'],['AMBER-2','Amber 2','amber','2'],['AMBER-1','Amber 1','amber','1'],['YELLOW-2','Yellow 2','yellow','2'],
       ['YELLOW-1','Yellow 1','yellow','1'],['BLUE-2','Blue 2','blue','2'],['BLUE-1','Blue 1','blue','1'],['GREEN','Green','green','']].map(([code, label, color, num]) => ({code, label, color, num})),
   }));
