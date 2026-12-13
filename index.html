@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>MCTS Manpower</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;
+  --r-lg:26px;--r-md:18px;--r-sm:12px;
+  --green:#34d399;--red:#fb7185;--amber:#fbbf24;--blue:#7aa2ff;--violet:#a78bfa;--cyan:#22d3ee;
+  --top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+  --bottom:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));
+}
+:root[data-theme=dark]{
+  --base:#070a16;--text:#f4f6ff;--muted:rgba(226,232,255,.62);--faint:rgba(226,232,255,.38);
+  --glass:rgba(255,255,255,.075);--glass-2:rgba(255,255,255,.12);--stroke:rgba(255,255,255,.14);
+  --hi:rgba(255,255,255,.28);--shadow:rgba(0,0,0,.45);--track:rgba(255,255,255,.1);
+  --b1:#3b5bff;--b2:#9b3bff;--b3:#00c2a8;--b4:#ff4d8d;
+}
+:root[data-theme=light]{
+  --base:#eef1f8;--text:#0c1222;--muted:rgba(12,18,34,.6);--faint:rgba(12,18,34,.38);
+  --glass:rgba(255,255,255,.5);--glass-2:rgba(255,255,255,.72);--stroke:rgba(255,255,255,.85);
+  --hi:rgba(255,255,255,.95);--shadow:rgba(40,52,90,.14);--track:rgba(12,18,34,.08);
+  --b1:#8fb0ff;--b2:#d0a8ff;--b3:#7de3d1;--b4:#ffb3cf;
+  --green:#10b981;--red:#e11d48;--amber:#d97706;--blue:#3b6cf6;--violet:#7c3aed;--cyan:#0891b2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--base);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+/* ---------- liquid background ---------- */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.blob.a{width:60vmax;height:60vmax;left:-20vmax;top:-18vmax;background:var(--b1)}
+.blob.b{width:50vmax;height:50vmax;right:-22vmax;top:18vh;background:var(--b2);animation-duration:27s}
+.blob.c{width:46vmax;height:46vmax;left:-10vmax;bottom:-20vmax;background:var(--b3);animation-duration:31s}
+.blob.d{width:30vmax;height:30vmax;right:-6vmax;bottom:8vh;background:var(--b4);opacity:.35;animation-duration:25s}
+@keyframes drift{to{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+/* ---------- glass ---------- */
+.glass{position:relative;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r-lg);
+  backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:inset 0 1px 0 var(--hi),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 40px -12px var(--shadow)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,0) 42%)}
+/* ---------- layout ---------- */
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(var(--top) + 14px) 16px calc(var(--bottom) + 112px)}
+header{display:flex;align-items:center;gap:12px;margin:4px 2px 16px}
+header .t{flex:1;min-width:0}
+h1{font-size:26px;font-weight:750;letter-spacing:-.02em;margin:0}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid var(--stroke);background:var(--glass);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 var(--hi)}
+.iconbtn svg{width:20px;height:20px}
+.spin svg{animation:spin 0.9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+section{margin-bottom:14px}
+.card{padding:18px}
+.label{font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:20px 4px 10px}
+/* hero */
+.hero{display:flex;align-items:center;gap:18px;padding:20px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .v b{display:block;font-size:30px;font-weight:780;letter-spacing:-.03em}
+.ring .v span{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.stats{flex:1;display:grid;gap:10px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-radius:var(--r-md);background:var(--glass-2);border:1px solid var(--stroke)}
+.stat span{color:var(--muted);font-size:13px}.stat b{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.chip i{font-style:normal;font-weight:780;font-variant-numeric:tabular-nums}
+/* dept rows */
+.dept{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:12px;padding:9px 2px}
+.dept+.dept{border-top:1px solid var(--track)}
+.dept .n{font-weight:650;font-size:14px}
+.bar{height:10px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.dept .c{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.grp{font-size:11px;letter-spacing:.08em;color:var(--faint);font-weight:650;margin:12px 2px 2px}
+.grp:first-child{margin-top:0}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.trio .glass{padding:14px;text-align:center;border-radius:var(--r-md)}
+.trio b{display:block;font-size:22px;font-weight:760}.trio span{font-size:12px;color:var(--muted)}
+.alert{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer}
+.alert .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none}
+.alert b{display:block;font-size:15px}.alert span{font-size:13px;color:var(--muted)}
+/* lists */
+.list{padding:6px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--r-md);cursor:pointer;transition:background .15s}
+.row:active{background:var(--glass-2)}
+.av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:12px;font-weight:780;flex:none;letter-spacing:.02em;
+  background:var(--glass-2);border:1px solid var(--stroke);box-shadow:inset 0 1px 0 var(--hi)}
+.row .m{flex:1;min-width:0}
+.row .nm{font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ds{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.row .rt{text-align:right;font-size:12px;color:var(--muted);flex:none}
+.badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;font-size:34px;margin-bottom:6px}
+/* segmented + search */
+.seg{display:flex;padding:4px;border-radius:999px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:999px;font-weight:650;font-size:14px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--glass-2);color:var(--text);box-shadow:inset 0 1px 0 var(--hi),0 4px 14px -6px var(--shadow)}
+.search{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:999px;margin-bottom:12px}
+.search input{flex:1;border:0;outline:0;background:transparent;font-size:16px}
+.search svg{width:18px;height:18px;opacity:.6}
+/* tab bar */
+.tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 14px);display:flex;gap:2px;padding:6px;border-radius:999px;width:min(440px,calc(100% - 32px))}
+.tabs button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:999px;color:var(--muted);font-size:11px;font-weight:650;cursor:pointer;transition:all .2s}
+.tabs svg{width:22px;height:22px}
+.tabs button.on{color:var(--text);background:var(--glass-2);box-shadow:inset 0 1px 0 var(--hi)}
+.fab{position:fixed;z-index:6;right:max(18px,calc(50% - 262px));bottom:calc(var(--bottom) + 92px);width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.35);cursor:pointer;
+  display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 30px -8px rgba(90,90,255,.6)}
+.fab svg{width:26px;height:26px}
+/* sheet */
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:88vh;overflow:auto;border-radius:30px 30px 0 0;
+  padding:10px 18px calc(var(--bottom) + 22px);transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.2,1)}
+.sheet.on{transform:none}
+:root[data-theme=dark] .sheet{background:rgba(22,26,46,.72)}
+:root[data-theme=light] .sheet{background:rgba(255,255,255,.78)}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--faint);margin:2px auto 14px;opacity:.6}
+.sheet h2{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
+.sheet .sub{margin-bottom:16px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.kv div{padding:11px 13px;border-radius:var(--r-sm);background:var(--glass-2);border:1px solid var(--stroke)}
+.kv span{display:block;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.kv b{font-weight:600;font-size:14px;word-break:break-word}
+.kv .wide{grid-column:1/-1}
+.status{padding:13px 15px;border-radius:var(--r-md);font-weight:600;font-size:14px;margin:6px 0 14px}
+/* forms */
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:0 4px 6px;letter-spacing:.03em}
+.inp{width:100%;padding:13px 15px;border-radius:var(--r-md);border:1px solid var(--stroke);background:var(--glass-2);outline:0;font-size:16px;
+  box-shadow:inset 0 1px 0 var(--hi);-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:var(--blue)}
+select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{border:1px solid var(--stroke);background:var(--glass-2);padding:9px 13px;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer}
+.pick button.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--blue),var(--violet))}
+.btn{width:100%;border:0;padding:15px;border-radius:var(--r-md);font-size:16px;font-weight:700;cursor:pointer;margin-top:6px;
+  color:#fff;background:linear-gradient(135deg,var(--blue),var(--violet));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 26px -10px rgba(90,90,255,.7)}
+.btn.ghost{color:var(--text);background:var(--glass-2);border:1px solid var(--stroke);box-shadow:inset 0 1px 0 var(--hi)}
+.btn.danger{background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 26px -10px rgba(225,29,72,.6)}
+.btn[disabled]{opacity:.55}
+.actions{display:grid;gap:9px;margin-top:8px}
+/* toast */
+.toast{position:fixed;z-index:40;left:50%;top:calc(var(--top) + 14px);transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.2,1);
+  padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center}
+.toast.on{transform:translate(-50%,0)}
+/* skeleton */
+.sk{border-radius:var(--r-lg);height:150px;margin-bottom:14px;background:linear-gradient(100deg,var(--glass) 30%,var(--glass-2) 50%,var(--glass) 70%);background-size:300% 100%;animation:sh 1.4s infinite}
+@keyframes sh{to{background-position:-150% 0}}
+.view{animation:in .35s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.hidden{display:none!important}
+.gate{text-align:center;padding:40px 22px;margin-top:12vh}
+.gate b{display:block;font-size:44px;margin-bottom:10px}
+.gate h2{margin:0 0 8px}
+.gate p{color:var(--muted);margin:0 0 6px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--glass-2);padding:2px 7px;border-radius:7px}
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="blob d"></div></div>
+
+<div class="app">
+  <header>
+    <div class="t"><h1 id="title">MCTS Manpower</h1><div class="sub" id="subtitle">Loading…</div></div>
+    <button class="iconbtn" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+  </header>
+  <main id="main"><div class="sk"></div><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></main>
+</div>
+
+<nav class="tabs glass hidden" id="tabs">
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Status</button>
+  <button data-tab="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Off parade</button>
+  <button data-tab="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/></svg>Staff</button>
+  <button data-tab="posts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Postings</button>
+</nav>
+<button class="fab hidden" id="fab" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet glass" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast glass" id="toast"></div>
+
+<script>
+'use strict';
+// The Apps Script web app (Api.gs). Only signed Telegram users on the allowed list get data.
+const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0HhMreJn8v0mLgUvRzd3n76DWpKwgRVz1gUOYmSCz1Ua_d/exec';
+
+const tg = window.Telegram && window.Telegram.WebApp;
+const DEMO = new URLSearchParams(location.search).has('demo');
+const CAT = {
+  LEAVE:{label:'Leave',color:'var(--blue)',emoji:'🏖️'}, MEDICAL:{label:'Medical',color:'var(--red)',emoji:'🩺'},
+  COURSE:{label:'Course',color:'var(--violet)',emoji:'🎓'}, TDY:{label:'Temp duty',color:'var(--cyan)',emoji:'🧭'},
+  POSTING:{label:'Posting',color:'var(--amber)',emoji:'📦'}, SUSPENSION:{label:'Suspension',color:'var(--red)',emoji:'⛔'},
+  AWOL:{label:'AWOL',color:'var(--red)',emoji:'⚠️'}, UNIT_ACT:{label:'Unit activity',color:'var(--green)',emoji:'🏃'},
+  DETACH:{label:'Detachment',color:'var(--amber)',emoji:'↗️'},
+};
+const FIELD_LABELS = {rank:'Rank',name:'Name',dhivehi:'Name (Dhivehi)',unit:'Unit',dept:'Department',appt:'Appointment',
+  postedto:'Posted to',duration:'Duration',posted:'Posted date',postout:'Post out date',remarks:'Remarks',phone:'Phone'};
+
+let D = null, tab = 'home', offSeg = 'today', query = '', busy = false;
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (k, o = {day:'2-digit',month:'short'}) => k ? new Date(k + 'T00:00:00Z').toLocaleDateString('en-GB', Object.assign({timeZone:'UTC'}, o)) : '';
+const fmtY = (k) => fmt(k, {day:'2-digit',month:'short',year:'numeric'});
+const days = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const tint = (c, a = 18) => `color-mix(in srgb, ${c} ${a}%, transparent)`;
+const isEditor = () => D && D.me.role === 'editor';
+const haptic = (t) => { try { tg && tg.HapticFeedback && (t === 'tap' ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.notificationOccurred(t)); } catch (e) {} };
+
+// ---------- theme ----------
+function applyTheme() {
+  const dark = tg && tg.colorScheme ? tg.colorScheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const base = dark ? '#070a16' : '#eef1f8';
+  try { tg.setHeaderColor(base); tg.setBackgroundColor(base); tg.setBottomBarColor && tg.setBottomBarColor(base); } catch (e) {}
+}
+
+// ---------- API ----------
+async function api(action, fields = {}) {
+  if (DEMO) return demoApi(action, fields);
+  const res = await fetch(API_URL + '?api=1', {method:'POST', body: JSON.stringify(Object.assign({initData: tg.initData, action}, fields))});
+  if (!res.ok) throw new Error('Server error ' + res.status);
+  return res.json();
+}
+
+async function load(spin) {
+  const btn = $('#refresh');
+  if (spin) btn.classList.add('spin');
+  try {
+    const r = await api('load');
+    if (!r.ok) return gate(r);
+    D = r.data; render();
+  } catch (e) {
+    if (!D) gate({message: 'Could not connect. Check your internet and pull to refresh.'});
+    else toast('⚠️ ' + e.message, true);
+  } finally { btn.classList.remove('spin'); }
+}
+
+async function edit(action, fields, okMsg) {
+  if (busy) return; busy = true;
+  document.querySelectorAll('#sheet .btn').forEach((b) => b.disabled = true);
+  try {
+    const r = await api(action, fields);
+    if (r.data) D = r.data;
+    if (r.ok) { haptic('success'); closeSheet(); toast(okMsg || r.message.split('\n')[0]); }
+    else { haptic('error'); toast(r.message || 'Something went wrong', true); }
+    render();
+  } catch (e) { haptic('error'); toast('⚠️ ' + e.message, true); }
+  finally { busy = false; document.querySelectorAll('#sheet .btn').forEach((b) => b.disabled = false); }
+}
+
+function gate(r) {
+  $('#tabs').classList.add('hidden'); $('#fab').classList.add('hidden');
+  $('#subtitle').textContent = '';
+  const id = r.id ? `<p>Your Telegram ID: <code>${esc(r.id)}</code></p><p>Send it to the admin to get access.</p>` : '';
+  $('#main').innerHTML = `<div class="glass gate"><b>${r.id ? '🔒' : '📱'}</b><h2>${r.id ? 'Not authorised' : 'Open from Telegram'}</h2><p>${esc(r.message || '')}</p>${id}</div>`;
+}
+
+// ---------- render ----------
+function render() {
+  if (!D) return;
+  $('#tabs').classList.remove('hidden');
+  $('#subtitle').textContent = fmt(D.today, {weekday:'short',day:'numeric',month:'short',year:'numeric'}) + ' · updated ' + D.updated;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#fab').classList.toggle('hidden', !isEditor() || tab === 'posts');
+  const html = {home: homeView, off: offView, staff: staffView, posts: postsView}[tab]();
+  $('#main').innerHTML = `<div class="view">${html}</div>`;
+  bindRows();
+  if (tab === 'staff') {
+    const s = $('#q'); s.value = query;
+    s.oninput = () => { query = s.value; const pos = s.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+  }
+  document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { offSeg = b.dataset.seg; haptic('tap'); render(); });
+  const goPosts = $('#goPosts'); if (goPosts) goPosts.onclick = () => switchTab('posts');
+}
+
+function homeView() {
+  const t = D.totals, pct = t.posted ? Math.round(t.on * 1000 / t.posted) / 10 : 0;
+  const C = 2 * Math.PI * 54, dash = C * pct / 100;
+  const cats = D.categories.filter((c) => c.count);
+  const overdue = D.staff.filter((s) => s.postout && s.postout < D.today).length;
+  const soon = D.staff.filter((s) => s.postout && s.postout >= D.today && days(D.today, s.postout) <= 90).length;
+  return `
+  <section class="glass hero">
+    <div class="ring">
+      <svg viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--green)"/><stop offset="1" stop-color="var(--cyan)"/></linearGradient></defs>
+        <circle cx="64" cy="64" r="54" fill="none" stroke="var(--track)" stroke-width="12"/>
+        <circle cx="64" cy="64" r="54" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash} ${C}"/></svg>
+      <div class="v"><div><b>${pct}%</b><span>on parade</span></div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Posted</span><b>${t.posted}</b></div>
+      <div class="stat"><span><i class="dot" style="background:var(--green)"></i>On parade</span><b>${t.on}</b></div>
+      <div class="stat"><span><i class="dot" style="background:var(--red)"></i>Off parade</span><b>${t.off}</b></div>
+    </div>
+  </section>
+  <div class="label">Off parade today</div>
+  <section class="glass card">${cats.length ? `<div class="chips">${cats.map((c) => {
+      const k = CAT[c.code] || {color:'var(--blue)', emoji:'•'};
+      return `<span class="chip" style="background:${tint(k.color)};border:1px solid ${tint(k.color, 35)}">${k.emoji} ${esc(c.label)} <i>${c.count}</i></span>`; }).join('')}</div>`
+    : '<div class="empty" style="padding:8px"><b>✅</b>Everyone is on parade</div>'}</section>
+  <div class="label">Departments</div>
+  <section class="glass card">${D.groups.map((g) => {
+      const rows = g.rows.filter((r) => r.posted);
+      if (!rows.length) return '';
+      return `<div class="grp">${esc(g.name)}</div>` + rows.map((r) => {
+        const on = r.posted - r.off;
+        return `<div class="dept"><div class="n">${esc(r.dept)}</div><div class="bar"><div style="width:${on * 100 / r.posted}%"></div></div><div class="c">${on}/${r.posted}</div></div>`; }).join(''); }).join('')}
+  </section>
+  <div class="trio" style="margin-top:14px">
+    <div class="glass"><b>${D.ranks.officers}</b><span>Officers</span></div>
+    <div class="glass"><b>${D.ranks.wos}</b><span>Warrant</span></div>
+    <div class="glass"><b>${D.ranks.enlisted}</b><span>Enlisted</span></div>
+  </div>
+  ${overdue || soon ? `<section class="glass alert" id="goPosts" style="margin-top:14px">
+    <div class="ic" style="background:${tint('var(--amber)', 22)}">⏳</div>
+    <div style="flex:1"><b>${overdue} posting${overdue === 1 ? '' : 's'} overdue</b><span>${soon} due in the next 90 days</span></div>
+    <span style="color:var(--faint)">›</span></section>` : ''}`;
+}
+
+function entryRow(e, showCat = true) {
+  const k = CAT[e.cat] || {color:'var(--blue)', label:e.cat};
+  return `<div class="row" data-entry="${e.id}">
+    <div class="av" style="background:${tint(k.color, 22)};color:${k.color}">${esc(e.rank)}</div>
+    <div class="m"><div class="nm">${esc(e.name)}</div>
+      <div class="ds">${esc(e.dept)} · ${e.start ? fmt(e.start) : '…'} → ${e.end ? fmt(e.end) : 'open'}${e.details ? ' · ' + esc(e.details) : ''}</div></div>
+    ${showCat ? `<span class="badge" style="background:${tint(k.color, 20)};color:${k.color}">${esc(k.label)}</span>` : ''}</div>`;
+}
+
+function offView() {
+  const list = offSeg === 'today' ? D.active : D.upcoming.slice().sort((a, b) => (a.start < b.start ? -1 : 1));
+  return `<div class="seg glass"><button data-seg="today" class="${offSeg === 'today' ? 'on' : ''}">Today · ${D.active.length}</button>
+    <button data-seg="up" class="${offSeg === 'up' ? 'on' : ''}">Upcoming · ${D.upcoming.length}</button></div>
+    <section class="glass list">${list.length ? list.map((e) => entryRow(e)).join('')
+      : `<div class="empty"><b>${offSeg === 'today' ? '✅' : '🗓️'}</b>${offSeg === 'today' ? 'Everyone is on parade' : 'Nothing planned'}</div>`}</section>`;
+}
+
+function staffView() {
+  const q = query.trim().toLowerCase();
+  const list = D.staff.filter((s) => !q || [s.sn, s.name, s.dhivehi, s.rank, s.dept, s.appt].join(' ').toLowerCase().includes(q));
+  const order = [];
+  D.groups.forEach((g) => g.rows.forEach((r) => order.push(r.dept)));
+  const byDept = {};
+  list.forEach((s) => (byDept[s.dept] = byDept[s.dept] || []).push(s));
+  Object.keys(byDept).forEach((d) => { if (!order.includes(d)) order.push(d); });
+  return `<div class="search glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" placeholder="Search name, SN, rank…" autocomplete="off"></div>
+    ${order.filter((d) => byDept[d]).map((d) => `<div class="label">${esc(d)} · ${byDept[d].length}</div>
+    <section class="glass list">${byDept[d].map((s) => `<div class="row" data-sn="${esc(s.sn)}">
+      <div class="av">${esc(s.rank)}</div>
+      <div class="m"><div class="nm">${esc(s.name)}</div><div class="ds">${esc(s.sn)}${s.appt ? ' · ' + esc(s.appt) : ''}</div></div>
+      <div class="rt">${s.off ? `<span class="badge" style="background:${tint((CAT[s.off.cat] || {}).color || 'var(--red)', 20)};color:${(CAT[s.off.cat] || {}).color || 'var(--red)'}">${esc((CAT[s.off.cat] || {label:s.off.cat}).label)}</span>`
+        : '<i class="dot" style="background:var(--green);margin:0"></i>'}</div></div>`).join('')}</section>`).join('')
+    || '<section class="glass"><div class="empty"><b>🔎</b>No one found</div></section>'}`;
+}
+
+function postsView() {
+  const withOut = D.staff.filter((s) => s.postout).map((s) => Object.assign({d: days(D.today, s.postout)}, s)).sort((a, b) => a.d - b.d);
+  const over = withOut.filter((s) => s.d < 0), soon = withOut.filter((s) => s.d >= 0 && s.d <= 90), later = withOut.filter((s) => s.d > 90);
+  const row = (s, color, txt) => `<div class="row" data-sn="${esc(s.sn)}"><div class="av" style="background:${tint(color, 20)};color:${color}">${esc(s.rank)}</div>
+    <div class="m"><div class="nm">${esc(s.name)}</div><div class="ds">${fmtY(s.postout)}${s.remarks ? ' · ' + esc(s.remarks) : ''}</div></div>
+    <div class="rt" style="color:${color};font-weight:700">${txt}</div></div>`;
+  const block = (title, list, color, f) => list.length ? `<div class="label">${title} · ${list.length}</div><section class="glass list">${list.map((s) => row(s, color, f(s))).join('')}</section>` : '';
+  return block('Overdue', over.reverse(), 'var(--red)', (s) => `${-s.d}d ago`)
+    + block('Due in 90 days', soon, 'var(--amber)', (s) => `${s.d}d left`)
+    + block('Later', later, 'var(--green)', (s) => fmt(s.postout, {month:'short', year:'numeric'}))
+    || '<section class="glass"><div class="empty"><b>📭</b>No posting dates set</div></section>';
+}
+
+function bindRows() {
+  document.querySelectorAll('[data-sn]').forEach((el) => el.onclick = () => { haptic('tap'); personSheet(el.dataset.sn); });
+  document.querySelectorAll('[data-entry]').forEach((el) => el.onclick = () => { haptic('tap'); entrySheet(Number(el.dataset.entry)); });
+}
+
+// ---------- sheets ----------
+function openSheet(html) {
+  $('#sheetBody').innerHTML = html;
+  $('#sheet').scrollTop = 0;
+  $('#sheet').classList.add('on'); $('#scrim').classList.add('on');
+  try { tg.BackButton.show(); } catch (e) {}
+}
+function closeSheet() {
+  $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on');
+  try { tg.BackButton.hide(); } catch (e) {}
+}
+const kv = (label, val, wide) => val ? `<div class="${wide ? 'wide' : ''}"><span>${label}</span><b>${esc(val)}</b></div>` : '';
+
+function personSheet(sn) {
+  const s = D.staff.find((x) => x.sn === sn); if (!s) return;
+  const k = s.off ? (CAT[s.off.cat] || {color:'var(--red)', label:s.off.cat}) : null;
+  const overdue = s.postout && s.postout < D.today;
+  openSheet(`
+    <h2>${esc(s.rank)} ${esc(s.name)}</h2><div class="sub">${esc(s.dhivehi)}${s.dhivehi ? ' · ' : ''}SN ${esc(s.sn)}</div>
+    <div class="status" style="background:${tint(k ? k.color : 'var(--green)', 18)};color:${k ? k.color : 'var(--green)'}">
+      ${k ? `${(CAT[s.off.cat] || {}).emoji || '•'} ${esc(k.label)} · ${s.off.start ? fmt(s.off.start) : '…'} → ${s.off.end ? fmt(s.off.end) : 'open'}${s.off.details ? ' · ' + esc(s.off.details) : ''}` : '🟢 On parade'}</div>
+    <div class="kv">${kv('Department', s.dept)}${kv('Appointment', s.appt)}${kv('Unit', s.unit)}${kv('Posted to', s.postedTo)}
+      ${kv('Posted', fmtY(s.posted))}${kv(overdue ? 'Post out ⚠️ overdue' : 'Post out', fmtY(s.postout))}${kv('Duration', s.duration)}${kv('Phone', s.phone)}${kv('Remarks', s.remarks, true)}</div>
+    ${isEditor() ? `<div class="actions">
+      ${s.off ? `<button class="btn" id="aBack">Back on parade</button>` : `<button class="btn" id="aOff">Mark off parade</button>`}
+      <button class="btn ghost" id="aEdit">Edit details</button>
+      <button class="btn ghost" id="aRemove" style="color:var(--red)">Remove from unit</button></div>` : ''}`);
+  if (!isEditor()) return;
+  if (s.off) $('#aBack').onclick = () => edit('back', {sn}, `🟢 ${s.rank} ${s.name} is back on parade`);
+  else $('#aOff').onclick = () => offForm(sn);
+  $('#aEdit').onclick = () => editForm(sn);
+  $('#aRemove').onclick = () => removeForm(sn);
+}
+
+function entrySheet(id) {
+  const e = D.active.concat(D.upcoming).find((x) => x.id === id); if (!e) return;
+  const k = CAT[e.cat] || {color:'var(--blue)', label:e.cat};
+  openSheet(`<h2>${esc(e.rank)} ${esc(e.name)}</h2><div class="sub">${esc(e.dept)} · SN ${esc(e.sn)} · entry #${e.id}</div>
+    <div class="status" style="background:${tint(k.color, 18)};color:${k.color}">${k.emoji || ''} ${esc(k.label)}</div>
+    <div class="kv">${kv('From', e.start ? fmtY(e.start) : 'Not set')}${kv('To', e.end ? fmtY(e.end) : 'Open')}${kv('Details', e.details, true)}</div>
+    <div class="actions">${isEditor() ? `${e.start <= D.today ? '<button class="btn" id="eBack">Back on parade today</button>' : ''}
+      <button class="btn ghost" id="eCancel" style="color:var(--red)">Delete this entry</button>` : ''}
+      <button class="btn ghost" id="eWho">View person</button></div>`);
+  $('#eWho').onclick = () => personSheet(e.sn);
+  if (!isEditor()) return;
+  if ($('#eBack')) $('#eBack').onclick = () => edit('back', {sn: e.sn}, `🟢 ${e.rank} ${e.name} is back on parade`);
+  $('#eCancel').onclick = () => confirmThen('Delete this entry? Use this only for mistakes.', () => edit('cancel', {id: e.id}, '🗑 Entry deleted'));
+}
+
+function confirmThen(msg, fn) {
+  if (tg && tg.showConfirm && !DEMO) tg.showConfirm(msg, (ok) => ok && fn()); else if (confirm(msg)) fn();
+}
+
+function offForm(sn) {
+  let cat = 'LEAVE';
+  const opts = D.staff.map((s) => `<option value="${esc(s.sn)}" ${s.sn === sn ? 'selected' : ''}>${esc(s.rank)} ${esc(s.name)} · ${esc(s.sn)}${s.off ? ' (off)' : ''}</option>`).join('');
+  openSheet(`<h2>Mark off parade</h2><div class="sub">Goes straight into the sheet</div>
+    <div class="field"><label>Person</label><select class="inp" id="fSn"><option value="">Choose…</option>${opts}</select></div>
+    <div class="field"><label>Reason</label><div class="pick" id="fCat">${Object.keys(CAT).map((c) => `<button data-c="${c}" class="${c === cat ? 'on' : ''}">${CAT[c].emoji} ${CAT[c].label}</button>`).join('')}</div></div>
+    <div class="two"><div class="field"><label>From</label><input class="inp" type="date" id="fStart" value="${D.today}"></div>
+      <div class="field"><label>To (optional)</label><input class="inp" type="date" id="fEnd"></div></div>
+    <div class="field"><label>Details (optional)</label><input class="inp" id="fDet" placeholder="e.g. Malé, course name, unit…" maxlength="120"></div>
+    <button class="btn" id="fGo">Save</button>`);
+  document.querySelectorAll('#fCat button').forEach((b) => b.onclick = () => {
+    cat = b.dataset.c; haptic('tap');
+    document.querySelectorAll('#fCat button').forEach((x) => x.classList.toggle('on', x === b)); });
+  $('#fGo').onclick = () => {
+    const f = {sn: $('#fSn').value, cat, start: $('#fStart').value, end: $('#fEnd').value, details: $('#fDet').value.trim()};
+    if (!f.sn) return toast('Choose a person', true);
+    if (f.end && f.start && f.end < f.start) return toast('“To” is before “From”', true);
+    edit('addOff', f);
+  };
+}
+
+function editForm(sn) {
+  const s = D.staff.find((x) => x.sn === sn);
+  const cur = {rank:s.rank,name:s.name,dhivehi:s.dhivehi,unit:s.unit,dept:s.dept,appt:s.appt,postedto:s.postedTo,duration:s.duration,posted:s.posted,postout:s.postout,remarks:s.remarks,phone:s.phone};
+  openSheet(`<h2>Edit details</h2><div class="sub">${esc(s.rank)} ${esc(s.name)}</div>
+    <div class="field"><label>Field</label><select class="inp" id="eF">${Object.keys(D.fields).map((f) => `<option value="${f}">${FIELD_LABELS[f] || f}</option>`).join('')}</select></div>
+    <div class="field"><label>New value</label><div id="eVwrap"></div></div>
+    <button class="btn" id="eGo">Save</button>`);
+  const draw = () => {
+    const f = $('#eF').value, v = cur[f] || '';
+    $('#eVwrap').innerHTML = f === 'rank' ? `<select class="inp" id="eV">${D.rankList.map((r) => `<option ${r === v ? 'selected' : ''}>${r}</option>`).join('')}</select>`
+      : (f === 'posted' || f === 'postout') ? `<input class="inp" type="date" id="eV" value="${esc(v)}">`
+      : `<input class="inp" id="eV" value="${esc(v)}" maxlength="120" ${f === 'phone' ? 'inputmode="tel"' : ''}>`;
+  };
+  $('#eF').onchange = draw; draw();
+  $('#eGo').onclick = () => edit('setField', {sn, field: $('#eF').value, value: $('#eV').value.trim()});
+}
+
+function removeForm(sn) {
+  const s = D.staff.find((x) => x.sn === sn);
+  openSheet(`<h2>Remove from unit</h2><div class="sub">${esc(s.rank)} ${esc(s.name)} moves to the Removed sheet</div>
+    <div class="field"><label>Reason</label><input class="inp" id="rR" placeholder="e.g. Posted to MDU3" maxlength="120"></div>
+    <button class="btn danger" id="rGo">Remove</button>`);
+  $('#rGo').onclick = () => {
+    const reason = $('#rR').value.trim();
+    if (!reason) return toast('Give a reason', true);
+    confirmThen(`Remove ${s.rank} ${s.name}?`, () => edit('remove', {sn, reason}));
+  };
+}
+
+function staffForm() {
+  const depts = [...new Set(D.groups.flatMap((g) => g.rows.map((r) => r.dept)))];
+  openSheet(`<h2>Add staff</h2><div class="sub">New person in the Staff sheet</div>
+    <div class="two"><div class="field"><label>Service no.</label><input class="inp" id="sSn" inputmode="numeric" maxlength="10"></div>
+      <div class="field"><label>Rank</label><select class="inp" id="sRank">${D.rankList.map((r) => `<option>${r}</option>`).join('')}</select></div></div>
+    <div class="field"><label>Name</label><input class="inp" id="sName" maxlength="60"></div>
+    <div class="two"><div class="field"><label>Department</label><input class="inp" id="sDept" list="dl" maxlength="20"><datalist id="dl">${depts.map((d) => `<option value="${esc(d)}">`).join('')}</datalist></div>
+      <div class="field"><label>Appointment</label><input class="inp" id="sAppt" maxlength="40"></div></div>
+    <div class="two"><div class="field"><label>Posted date</label><input class="inp" type="date" id="sP"></div>
+      <div class="field"><label>Post out date</label><input class="inp" type="date" id="sO"></div></div>
+    <button class="btn" id="sGo">Add</button>`);
+  $('#sRank').value = 'CPL';
+  $('#sGo').onclick = () => {
+    const f = {sn: $('#sSn').value.trim(), rank: $('#sRank').value, name: $('#sName').value.trim(), dept: $('#sDept').value.trim(),
+      appt: $('#sAppt').value.trim(), posted: $('#sP').value, postout: $('#sO').value};
+    if (!f.sn || !f.name || !f.dept) return toast('Service no., name and department are needed', true);
+    edit('addStaff', f);
+  };
+}
+
+// ---------- misc ----------
+let toastTimer;
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.style.color = bad ? 'var(--red)' : 'var(--text)';
+  t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function switchTab(t) { tab = t; haptic('tap'); window.scrollTo({top: 0}); render(); }
+
+document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+$('#fab').onclick = () => { haptic('tap'); tab === 'staff' ? staffForm() : offForm(''); };
+$('#scrim').onclick = closeSheet;
+$('#refresh').onclick = () => { haptic('tap'); load(true); };
+
+// ---------- demo data (made-up people, for previewing outside Telegram with ?demo) ----------
+function demoApi(action, f) {
+  const today = new Date().toISOString().slice(0, 10), add = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  if (!window.__demo) {
+    const st = (sn, rank, name, dept, appt, posted, postout, remarks = '') => ({sn, rank, name, dhivehi:'', unit:'U1', dept, appt, postedTo:'', duration:'1 Yr', posted, postout, remarks, phone:'', off:null});
+    window.__demo = {
+      me:{id:1, name:'Demo', role:'editor'}, today, updated:'09:41',
+      staff:[st('1001','LTC','Hassan Ali','CMD GP','CO',add(-100),add(600)), st('1002','SM','Ibrahim Zahir','CMD GP','SEL',add(-700),add(-12),'To be posted out'),
+        st('1003','CPT','Ahmed Shifau','HQ','XO',add(-120),add(240)), st('1004','CPL','Mariyam Leena','HQ','Admin',add(-500),add(40)),
+        st('1005','MAJ','Moosa Rasheed','TAC','CC',add(-130),add(230)), st('1006','FLT','Aishath Rifa','TAC','CI',add(-400),add(-35)),
+        st('1007','SFC','Yoosuf Naseem','TAC','HOD - Tac',add(-600),add(-230),'Extension pending'), st('1008','SFC','Ali Riyaz','WPN','HOD - Wpn',add(-110),add(250)),
+        st('1009','SSGT','Hussain Faiz','WPN','Instructor',add(-300),add(70)), st('1010','1SG','Fathimath Nisha','DI','Coy 1SG',add(-560),add(-190))],
+      offs:[{id:1,sn:'1010',cat:'LEAVE',start:add(-7),end:add(9),details:'India'},{id:2,sn:'1005',cat:'TDY',start:'',end:'',details:'Recruit batch'},
+        {id:3,sn:'1003',cat:'TDY',start:'',end:'',details:'Recruit batch'},{id:4,sn:'1009',cat:'LEAVE',start:add(3),end:add(8),details:'Addu'}],
+      next:5,
+    };
+  }
+  const W = window.__demo; let msg = '✅ Saved';
+  const person = (sn) => W.staff.find((s) => s.sn === sn);
+  if (action === 'addOff') { const p = person(f.sn); W.offs.push({id:W.next++, sn:f.sn, cat:f.cat, start:f.start || today, end:f.end, details:f.details}); msg = `✅ ${CAT[f.cat].label} added for ${p.rank} ${p.name}`; }
+  if (action === 'back') { W.offs = W.offs.filter((o) => !(o.sn === f.sn && (!o.start || o.start <= today))); msg = '🟢 Back on parade'; }
+  if (action === 'cancel') { W.offs = W.offs.filter((o) => o.id !== f.id); msg = '🗑 Entry deleted'; }
+  if (action === 'setField') { const p = person(f.sn), m = {postedto:'postedTo'}; p[m[f.field] || f.field] = f.value; msg = '✅ Updated'; }
+  if (action === 'addStaff') { W.staff.push({sn:f.sn, rank:f.rank, name:f.name, dhivehi:'', unit:'', dept:f.dept.toUpperCase(), appt:f.appt, postedTo:'', duration:'', posted:f.posted, postout:f.postout, remarks:'', phone:'', off:null}); msg = '✅ Added ' + f.name; }
+  if (action === 'remove') { W.staff = W.staff.filter((s) => s.sn !== f.sn); msg = '📤 Removed'; }
+  const entry = (o) => { const p = person(o.sn); return Object.assign({rank:p.rank, name:p.name, dept:p.dept}, o); };
+  const valid = W.offs.filter((o) => person(o.sn));
+  const active = valid.filter((o) => (!o.start || o.start <= today) && (!o.end || o.end >= today)).map(entry);
+  const upcoming = valid.filter((o) => o.start > today).map(entry);
+  W.staff.forEach((s) => s.off = active.find((a) => a.sn === s.sn) || null);
+  const groups = [{name:'HEADQUARTERS', depts:['CMD GP','HQ']}, {name:'DEPARTMENTS', depts:['TAC','WPN','PT','SWM','DI']}];
+  const known = groups.flatMap((g) => g.depts), extra = [...new Set(W.staff.map((s) => s.dept))].filter((d) => !known.includes(d));
+  if (extra.length) groups.push({name:'ATTACHMENTS', depts:extra});
+  const off = W.staff.filter((s) => s.off).length;
+  const offr = ['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT'], wo = ['CWO','WO 4','WO 3','WO 2','WO 1'];
+  const data = {
+    me:W.me, today, updated:W.updated, totals:{posted:W.staff.length, on:W.staff.length - off, off},
+    categories:Object.keys(CAT).map((c) => ({code:c, label:CAT[c].label, count:W.staff.filter((s) => s.off && s.off.cat === c).length})),
+    groups:groups.map((g) => ({name:g.name, rows:g.depts.map((d) => ({dept:d, posted:W.staff.filter((s) => s.dept === d).length, off:W.staff.filter((s) => s.dept === d && s.off).length}))})),
+    ranks:{officers:W.staff.filter((s) => offr.includes(s.rank)).length, wos:W.staff.filter((s) => wo.includes(s.rank)).length, enlisted:W.staff.filter((s) => !offr.includes(s.rank) && !wo.includes(s.rank)).length},
+    rankList:['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT','CWO','WO 4','WO 3','WO 2','WO 1','CSM','SM','1SG','SFC','SSGT','SGT','CPL','LCPL','PTE'],
+    fields:FIELD_LABELS, staff:W.staff, active, upcoming,
+  };
+  return new Promise((r) => setTimeout(() => r(action === 'load' ? {ok:true, data} : {ok:true, message:msg, data}), 350));
+}
+
+// ---------- start ----------
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+  tg.onEvent('themeChanged', applyTheme);
+  tg.BackButton.onClick(closeSheet);
+}
+applyTheme();
+if (DEMO || (tg && tg.initData)) load();
+else gate({message: 'This app works inside Telegram. Open it from the MCTS bot menu.'});
+</script>
+</body>
+</html>
