@@ -364,6 +364,8 @@ span.cnt{font:inherit !important;color:inherit !important;letter-spacing:inherit
   .sheet{left:auto;right:0;top:0;bottom:0;width:min(540px,46vw);max-height:none;height:100vh;margin:0;border-radius:28px 0 0 28px;
     transform:translateX(105%);padding:22px 26px 30px}
   .sheet.on{transform:none}
+  /* edit screens open full screen on desktop */
+  .sheet.full{width:100vw;max-width:none;border-radius:0;padding:34px max(32px,calc((100vw - 920px) / 2)) 44px}
   .grab{display:none}
   .ptr{display:none}
   .dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
@@ -463,7 +465,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '36';
+const APP_VERSION = '37';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -969,6 +971,12 @@ function showTop() {
   bind(body);
   const back = body.querySelector('.back'); if (back) back.onclick = () => { haptic('tap'); pop(); };
   if (stack[stack.length - 1].after) stack[stack.length - 1].after();
+  $('#sheet').classList.toggle('full', !!stack[stack.length - 1].full);
+  if (stack[stack.length - 1].full && !body.querySelector('.back') && body.querySelector('.shead')) {
+    // Full-screen edit screens always get a way back (the dimmed area to click is covered).
+    const b = document.createElement('button'); b.className = 'back'; b.setAttribute('aria-label', 'Back'); b.innerHTML = ic('arrow-left');
+    b.onclick = () => { haptic('tap'); pop(); }; body.querySelector('.shead').prepend(b);
+  }
   $('#sheet').classList.add('on'); $('#scrim').classList.add('on');
   try { tg.BackButton.show(); } catch (e) {}
 }
@@ -979,7 +987,7 @@ function closeSheet() {
   try { tg.BackButton.hide(); } catch (e) {}
 }
 // Forms render once and keep what was typed, so they are opened with form() rather than re-rendered.
-function form(html, wire) { const f = () => html; f.after = wire; push(f); }
+function form(html, wire, full) { const f = () => html; f.after = wire; f.full = !!full; push(f); }
 const head = (title, sub) => `<div class="shead">${stack.length > 1 ? `<button class="back" aria-label="Back">${ic('arrow-left')}</button>` : ''}
   <div class="t"><h2>${title}</h2>${sub ? `<div class="sub" style="margin-bottom:0">${sub}</div>` : ''}</div></div><div style="height:14px"></div>`;
 const kv = (icon, label, val, wide) => val ? `<div class="${wide ? 'wide' : ''}"><span>${ic(icon)}${label}</span><b>${esc(val)}</b></div>` : '';
@@ -1355,6 +1363,20 @@ function profileForm(s) {
       <button class="addb" id="fAddPhone" type="button" style="margin-top:0">${ic('plus')}Add another number</button></div>
     <div class="two"><div class="field"><label>ID card number</label><input class="inp" id="fId" maxlength="20" value="${esc(p.idCard || '')}" placeholder="A123456"></div>
       <div class="field"><label>Record card number</label><input class="inp" id="fRec" maxlength="30" value="${esc(p.recordCard || '')}"></div></div>` : ''}
+    ${isEditor() ? (() => {
+      const depts = [...new Set(D.groups.flatMap((g) => g.rows.map((r) => r.dept)).concat(s.dept ? [s.dept] : []))];
+      const shifts = [...new Set(['1', '2', '3'].concat(D.staff.map((x) => x.shift).filter(Boolean)))].sort();
+      const inp = (id, label, v, extra = '') => `<div class="field"><label>${label}</label><input class="inp" id="${id}" value="${esc(v || '')}" ${extra}></div>`;
+      return `<div class="label" style="margin-top:18px">Service details</div>
+      <div class="two">${inp('svName', 'Name in lists', s.name, 'maxlength="60"')}${inp('svDv', 'Name (Dhivehi)', s.dhivehi, 'maxlength="80"')}</div>
+      <div class="two"><div class="field"><label>Department</label><select class="inp" id="svDept">${depts.map((d) => `<option value="${esc(d)}" ${d === s.dept ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
+        ${inp('svAppt', 'Appointment', s.appt, 'maxlength="40"')}</div>
+      <div class="two">${inp('svUnit', 'Unit', s.unit, 'maxlength="20"')}${inp('svTo', 'Posted to', s.postedTo, 'maxlength="40"')}</div>
+      <div class="two">${inp('svDur', 'Duration', s.duration, 'maxlength="20" placeholder="e.g. 1 Yr"')}
+        <div class="field"><label>Duty shift</label><select class="inp" id="svShift"><option value="">No shift</option>${shifts.map((k) => `<option value="${esc(k)}" ${k === String(s.shift || '') ? 'selected' : ''}>${esc(shiftName(k))}</option>`).join('')}</select></div></div>
+      <div class="two">${inp('svPosted', 'Posted date', s.posted, 'type="date"')}${inp('svOut', 'Post out date', s.postout, 'type="date"')}</div>
+      ${inp('svRem', 'Remarks', s.remarks, 'maxlength="120"')}`;
+    })() : ''}
     ${canFit() ? `<div class="field"><label>Last promotion date</label><input class="inp" type="date" id="fPromo" value="${esc(p.promotion || '')}"></div>` : ''}
     <div class="days">🔒 Date of birth, address, ID card, record card, promotion, BFT and CQT are visible only to ${esc(s.name)}, editors and the CO.</div>
     <button class="btn" id="fSave">${ic('check')}Save</button>`, () => {
@@ -1373,9 +1395,15 @@ function profileForm(s) {
         island: $('#fIsland').value.trim(), idCard: $('#fId').value.trim(), recordCard: $('#fRec').value.trim()});
       else Object.assign(f, {fullName: p.fullName || '', dob: p.dob || '', house: p.house || '', island: p.island || '', idCard: p.idCard || '', recordCard: p.recordCard || ''});
       if (canFit()) f.promotion = $('#fPromo').value;
+      if ($('#svName')) {
+        f.service = {name: $('#svName').value.trim(), dhivehi: $('#svDv').value.trim(), dept: $('#svDept').value, appt: $('#svAppt').value.trim(),
+          unit: $('#svUnit').value.trim(), postedto: $('#svTo').value.trim(), duration: $('#svDur').value.trim(), shift: $('#svShift').value,
+          posted: $('#svPosted').value, postout: $('#svOut').value, remarks: $('#svRem').value.trim()};
+        if (!f.service.name) return toast('The name in lists can\'t be empty', true);
+      }
       if (await edit('saveProfile', f, 'Profile saved', true)) pop();
     };
-  });
+  }, true);
 }
 function bftForm(s, b) {
   const y = D.today.slice(0, 4), have = ((D.profiles[s.sn] || {}).bft || []).map((x) => x.attempt);
@@ -1647,7 +1675,7 @@ function editForm(sn) {
     };
     $('#eF').onchange = draw; draw();
     $('#eGo').onclick = async () => { if (await edit('setField', {sn, field: $('#eF').value, value: $('#eV').value.trim()}, null, true)) pop(); };
-  });
+  }, true);
 }
 
 function removeForm(sn) {
@@ -1772,6 +1800,7 @@ const isDesk = () => matchMedia('(min-width: 980px)').matches;
 matchMedia('(min-width: 980px)').addEventListener('change', () => render());
 $('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : tab === 'off' && offSeg === 'plans' ? planForm() : tab === 'tasks' ? taskForm() : offForm(''); };
 $('#scrim').onclick = closeSheet;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#sheet').classList.contains('full') && $('#sheet').classList.contains('on')) pop(); });
 // Swipe down from the top to refresh.
 (() => {
   let startY = null, dist = 0;
@@ -1864,6 +1893,7 @@ function demoApi(action, f) {
     x.updates.push({at: Date.now(), by: 'Demo', progress: p, note: f.note}); msg = 'Progress saved'; }
   if (action === 'editTask') { const x = W.tasks.find((y) => y.id === f.id); const to = person(f.toSn); Object.assign(x, f, {to: to.rank + ' ' + to.name}); msg = 'Task updated'; }
   if (action === 'cancelTask') { const x = W.tasks.find((y) => y.id === f.id); x.status = 'CANCELLED'; msg = 'Task cancelled'; }
+  if (action === 'saveProfile' && f.service) { const x = person(f.sn); if (x) Object.assign(x, {name:f.service.name, dhivehi:f.service.dhivehi, dept:f.service.dept, appt:f.service.appt, unit:f.service.unit, postedTo:f.service.postedto, duration:f.service.duration, shift:f.service.shift, posted:f.service.posted, postout:f.service.postout, remarks:f.service.remarks}); }
   if (action === 'addDept') { W.groups = W.groups || []; let g = W.groups.find((x) => x.name === f.group); if (!g) W.groups.push(g = {name:f.group, depts:[]}); g.depts.push(f.name); msg = 'Department ' + f.name + ' created'; }
   if (action === 'editDept') { W.groups.forEach((g) => g.depts = g.depts.filter((x) => x !== f.dept)); let g = W.groups.find((x) => x.name === f.group); if (!g) W.groups.push(g = {name:f.group, depts:[]}); g.depts.push(f.name); W.staff.forEach((x) => { if (x.dept === f.dept) x.dept = f.name; }); msg = 'Saved'; }
   if (action === 'deleteDept') { W.groups.forEach((g) => g.depts = g.depts.filter((x) => x !== f.dept)); msg = 'Department deleted'; }
