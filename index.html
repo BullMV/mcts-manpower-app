@@ -331,6 +331,8 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .att .g b{display:block;font-size:15px}.att .g span{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
 .gr{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-weight:800;font-size:15px;color:#fff}
 .addb{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px dashed var(--stroke);background:transparent;color:var(--blue);font-weight:650;cursor:pointer}
+/* animated numbers keep the size and colour of the number they sit in */
+span.cnt{font:inherit !important;color:inherit !important;letter-spacing:inherit !important;text-transform:none !important;opacity:1 !important}
 /* 4-way segment bar (Off & Leave) */
 .seg4 button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12.5px;padding:7px 2px;line-height:1.15}
 .seg4 small{font-size:11px;font-weight:700;opacity:.7}
@@ -397,7 +399,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '30';
+const APP_VERSION = '31';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -597,6 +599,38 @@ function gate(r) {
 }
 
 // ---------- render ----------
+// One-time opening animation: ring fills, numbers count up, bars grow. Skipped with "reduce motion".
+function introAnimation(root) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ease = (x) => 1 - Math.pow(1 - x, 3), DUR = 1100;
+  const ring = root.querySelector('.ringfill');
+  if (ring) {
+    const dash = +ring.dataset.dash, C = +ring.dataset.c;
+    ring.style.transition = 'none'; ring.setAttribute('stroke-dasharray', `0 ${C}`);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      ring.style.transition = `stroke-dasharray ${DUR}ms cubic-bezier(.2,.8,.2,1)`; ring.setAttribute('stroke-dasharray', `${dash} ${C}`);
+    }));
+  }
+  root.querySelectorAll('.bar>div').forEach((b, i) => {
+    const w = b.style.width; b.style.transition = 'none'; b.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      b.style.transition = `width ${DUR}ms cubic-bezier(.2,.8,.2,1) ${Math.min(i, 8) * 60}ms`; b.style.width = w;
+    }));
+  });
+  const nums = [...root.querySelectorAll('.cnt')];
+  const t0 = performance.now();
+  nums.forEach((n) => { n.textContent = '0'; });
+  const tick = (now) => {
+    const k = ease(Math.min(1, (now - t0) / DUR));
+    nums.forEach((n) => {
+      const to = +n.dataset.to, dec = !Number.isInteger(to);
+      n.textContent = dec ? (to * k).toFixed(1).replace(/\.0$/, '') : Math.round(to * k);
+    });
+    if (k < 1) requestAnimationFrame(tick); else nums.forEach((n) => { n.textContent = n.dataset.to; });
+  };
+  requestAnimationFrame(tick);
+}
+
 function render() {
   if (!D) return;
   if (needsLink()) return linkGate();
@@ -611,6 +645,7 @@ function render() {
   const pos = keepFocus ? document.activeElement.selectionStart : 0;
   $('#main').innerHTML = `<div class="${keepFocus ? '' : 'view'}">${html}</div>`;
   bind($('#main'));
+  if (tab === 'home' && !window.__introDone) { window.__introDone = true; introAnimation($('#main')); }
   if (tab === 'staff') {
     const s = $('#q'); s.value = query;
     if (keepFocus) { s.focus(); s.setSelectionRange(pos, pos); }
@@ -653,13 +688,13 @@ function homeView() {
     <div class="ring tap" data-group="on">
       <svg viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--green)"/><stop offset="1" stop-color="var(--cyan)"/></linearGradient></defs>
         <circle cx="64" cy="64" r="54" fill="none" stroke="var(--track)" stroke-width="12"/>
-        <circle cx="64" cy="64" r="54" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash} ${C}"/></svg>
-      <div class="v"><div><b>${pct}%</b><span>on parade</span></div></div>
+        <circle cx="64" cy="64" r="54" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" class="ringfill" data-dash="${dash}" data-c="${C}" stroke-dasharray="${dash} ${C}"/></svg>
+      <div class="v"><div><b><span class="cnt" data-to="${pct}">${pct}</span>%</b><span>on parade</span></div></div>
     </div>
     <div class="stats">
-      <div class="stat tap" data-group="all"><span>Posted</span><b>${t.posted}</b>${arrow}</div>
-      <div class="stat tap" data-group="on"><span><i class="dot" style="background:var(--green)"></i>On parade</span><b>${t.on}</b>${arrow}</div>
-      <div class="stat tap" data-group="off"><span><i class="dot" style="background:var(--red)"></i>Off parade</span><b>${t.off}</b>${arrow}</div>
+      <div class="stat tap" data-group="all"><span>Posted</span><b class="cnt" data-to="${t.posted}">${t.posted}</b>${arrow}</div>
+      <div class="stat tap" data-group="on"><span><i class="dot" style="background:var(--green)"></i>On parade</span><b class="cnt" data-to="${t.on}">${t.on}</b>${arrow}</div>
+      <div class="stat tap" data-group="off"><span><i class="dot" style="background:var(--red)"></i>Off parade</span><b class="cnt" data-to="${t.off}">${t.off}</b>${arrow}</div>
     </div>
   </section>
   <div class="label">Off parade today <span class="hint">Tap to see who</span></div>
@@ -677,9 +712,9 @@ function homeView() {
   </section>
   ${shiftsCard()}
   <div class="trio" style="margin-top:14px">
-    <div class="glass tap" data-group="officers"><b>${D.ranks.officers}</b><span>Officers</span></div>
-    <div class="glass tap" data-group="wos"><b>${D.ranks.wos}</b><span>Warrant</span></div>
-    <div class="glass tap" data-group="enlisted"><b>${D.ranks.enlisted}</b><span>Enlisted</span></div>
+    <div class="glass tap" data-group="officers"><b class="cnt" data-to="${D.ranks.officers}">${D.ranks.officers}</b><span>Officers</span></div>
+    <div class="glass tap" data-group="wos"><b class="cnt" data-to="${D.ranks.wos}">${D.ranks.wos}</b><span>Warrant</span></div>
+    <div class="glass tap" data-group="enlisted"><b class="cnt" data-to="${D.ranks.enlisted}">${D.ranks.enlisted}</b><span>Enlisted</span></div>
   </div>
   ${myOpenTasks().length ? `<section class="glass alert tap" data-tab-go="tasks" style="margin-top:14px">
     <div class="ic" style="background:${tint('var(--violet)', 22)};color:var(--violet)">${ic('list-check')}</div>
@@ -698,7 +733,7 @@ function shiftsCard() {
   <div class="shifts">${shiftKeys().map((k) => {
     const list = D.staff.filter((s) => (s.shift || '') === k), on = list.filter((s) => !s.off).length;
     return `<div class="glass tap shiftc" data-group="shift:${esc(k)}"><div class="sh-t">${ic(k ? 'clock' : 'user')}${esc(shiftName(k))}</div>
-      <b>${on}<span>/${list.length}</span></b><div class="sh-s">on parade</div>
+      <b><span class="cnt" data-to="${on}">${on}</span><span>/${list.length}</span></b><div class="sh-s">on parade</div>
       <div class="bar"><div style="width:${list.length ? on * 100 / list.length : 0}%"></div></div></div>`; }).join('')}</div>`;
 }
 
