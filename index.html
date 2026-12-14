@@ -270,9 +270,13 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
 /* alert status */
 :root{--al-red:#e5484d;--al-amber:#f08c00;--al-yellow:#f5c400;--al-blue:#3b6fe0;--al-green:#2fa36b}
 .alertwrap{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;padding:0;background:none;cursor:pointer;flex:none;color:var(--muted)}
-.alertl{font-size:9.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap;line-height:1}
+.alertl{font-size:9.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap;line-height:1}
+.ptr{position:fixed;z-index:30;left:50%;top:calc(var(--top) + 4px);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;
+  transform:translate(-50%,-60px);opacity:0;transition:transform .25s,opacity .25s;pointer-events:none}
+.ptr.on{opacity:1;transform:translate(-50%,64px)}
+.ptr.spin .fi{animation:spin .8s linear infinite}
 .alertwrap:active .alertb{transform:scale(.94)}
-.alertb{width:38px;height:38px;border-radius:50%;border:0;padding:0;cursor:pointer;flex:none;display:grid;place-items:center;transition:transform .15s;
+.alertb{width:48px;height:48px;font-size:22px !important;border-radius:50%;border:0;padding:0;cursor:pointer;flex:none;display:grid;place-items:center;transition:transform .15s;
   font-size:19px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;background:var(--al);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--al) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px -6px var(--al)}
 .alertb.yellow,.abig.yellow{color:#3a2e00}
@@ -316,6 +320,9 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .prow+.prow{border-top:1px solid var(--track)}
 .prow span{color:var(--muted);font-size:12.5px;flex:none}
 .prow b{font-weight:600;text-align:right;word-break:break-word}
+.call{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--green) 16%,transparent);
+  color:var(--green);font-weight:700;text-decoration:none;font-variant-numeric:tabular-nums}
+.call:active{transform:scale(.96)}
 .lockn{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:var(--r-md);background:var(--glass-2);border:1px solid var(--stroke);color:var(--muted);font-size:13px;margin-top:10px}
 .att{padding:10px 2px}.att+.att{border-top:1px solid var(--track)}
 .att .h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
@@ -360,8 +367,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gl
   <header>
     <img class="logo" src="logo.webp" alt="MCTS" width="48" height="48">
     <div class="t"><h1>MCTS STATUS</h1><div class="sub" id="subtitle">Loading…</div></div>
-    <button class="alertwrap hidden" id="alertBtn" aria-label="Alert status"><span class="alertb" id="alertDot"></span><span class="alertl">Tap to view</span></button>
-    <button class="iconbtn" id="refresh" aria-label="Refresh"><i class="fi fi-rr-refresh"></i></button>
+    <button class="alertwrap hidden" id="alertBtn" aria-label="Alert status"><span class="alertb" id="alertDot"></span><span class="alertl">Alert Status</span></button>
   </header>
   <main id="main"><div class="sk"></div><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></main>
 </div>
@@ -377,6 +383,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gl
 <button class="fab hidden" id="fab" aria-label="Add"><i class="fi fi-rr-plus"></i></button>
 <input type="file" id="photoInput" accept="image/*" class="hidden">
 
+<div class="ptr glass" id="ptr" aria-hidden="true"><i class="fi fi-rr-refresh"></i></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet glass" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
 <div class="toast glass" id="toast"></div>
@@ -388,7 +395,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '26';
+const APP_VERSION = '27';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -492,8 +499,8 @@ async function api(action, fields = {}) {
 }
 
 async function load(spin) {
-  const btn = $('#refresh');
-  if (spin) btn.classList.add('spin');
+  const btn = $('#ptr');
+  if (spin) { btn.style.transform = ''; btn.classList.add('on', 'spin'); }
   try {
     const r = await api('load');
     if (!r.ok) return gate(r);
@@ -505,7 +512,7 @@ async function load(spin) {
   } catch (e) {
     if (!D) gate({message: 'Could not connect. Check your internet and tap refresh.'});
     else toast('Could not refresh: ' + e.message, true);
-  } finally { btn.classList.remove('spin'); }
+  } finally { btn.classList.remove('spin', 'on'); btn.style.transform = ''; btn.style.opacity = ''; }
 }
 
 async function edit(action, fields, okMsg, keepOpen) {
@@ -825,7 +832,7 @@ function personSheet(sn) {
     <div class="status" style="background:${tint(k ? k.color : 'var(--green)', 18)};color:${k ? k.color : 'var(--green)'}">
       ${k ? `${ic(k.icon)}<span>${esc(k.label)} · ${offLine(s.off)}</span>` : `${ic('check-circle')}<span>On parade</span>`}</div>
     <div class="kv">${kv('building', 'Department', s.dept)}${kv('briefcase', 'Appointment', s.appt)}${kv('clock', 'Duty shift', s.shift ? shiftName(s.shift) : '')}${kv('shield-check', 'Unit', s.unit)}${kv('marker', 'Posted to', s.postedTo)}
-      ${kv('calendar', 'Posted', fmtY(s.posted))}${kv('hourglass-end', overdue ? 'Post out · overdue' : 'Post out', fmtY(s.postout))}${kv('clock', 'Duration', s.duration)}${kv('phone-call', 'Phone', s.phone)}${kv('comment-alt', 'Remarks', s.remarks, true)}</div>
+      ${kv('calendar', 'Posted', fmtY(s.posted))}${kv('hourglass-end', overdue ? 'Post out · overdue' : 'Post out', fmtY(s.postout))}${kv('clock', 'Duration', s.duration)}${kv('comment-alt', 'Remarks', s.remarks, true)}</div>
     ${profileBlock(s)}
     ${historyBlock(s.sn)}
     ${isEditor() ? `<div class="actions">
@@ -1047,12 +1054,16 @@ function ymdSince(from) {
   if (m < 0) { y--; m += 12; }
   return y < 0 ? '' : `${y}Y ${m}M ${d}D`;
 }
+const phonesOf = (s) => String(s.phone || '').split(/[,;\/]+/).map((x) => x.trim()).filter(Boolean);
+const dialOf = (n) => { const d = n.replace(/[^\d+]/g, ''); return /^\d{7}$/.test(d) ? '+960' + d : d; };
+const prettyPhone = (n) => { const d = n.replace(/[^\d+]/g, ''); return /^\d{7}$/.test(d) ? d.slice(0, 3) + ' ' + d.slice(3) : /^\+960\d{7}$/.test(d) ? '+960 ' + d.slice(4, 7) + ' ' + d.slice(7) : n; };
 function ageOf(dob) { const r = ymdSince(dob); return r ? r.split('Y')[0] + ' yrs' : ''; }
 function profileBlock(s) {
   const p = (D.profiles || {})[s.sn] || {};
   const prow = (label, v) => v ? `<div class="prow"><span>${label}</span><b>${v}</b></div>` : '';
   let html = `<div class="label" style="margin-top:6px">${ic('id-badge')}Profile</div>
-    <section class="glass card pcard">${prow('Full name', esc(p.fullName || s.name))}${prow('Service number', esc(s.sn))}${prow('Rank', esc(s.rank))}</section>`;
+    <section class="glass card pcard">${prow('Full name', esc(p.fullName || s.name))}${prow('Service number', esc(s.sn))}${prow('Rank', esc(s.rank))}
+      ${phonesOf(s).map((n, i) => `<div class="prow"><span>${i ? '' : 'Mobile'}</span><a class="call" href="tel:${esc(dialOf(n))}">${ic('phone-call')}${esc(prettyPhone(n))}</a></div>`).join('')}</section>`;
   const exportBtn = `<button class="btn ghost" id="prPdf" style="margin-top:10px">${ic('file-pdf')}Export profile as PDF</button>`;
   if (!p.private) return html + `<div class="lockn">${ic('lock')}Private details are visible only to ${esc(s.name)}, editors and the CO.</div>` + exportBtn;
   const addr = [p.house, p.island].filter(Boolean).map(esc).join(', ');
@@ -1132,13 +1143,25 @@ function profileForm(s) {
       <div class="field"><label>Date of birth</label><input class="inp" type="date" id="fDob" value="${esc(p.dob || '')}"></div></div>
     <div class="field"><label>House name</label><input class="inp" id="fHouse" maxlength="80" value="${esc(p.house || '')}" placeholder="e.g. Fehimaage"></div>
     <div class="field"><label>Atoll &amp; Island</label><input class="inp" id="fIsland" maxlength="80" value="${esc(p.island || '')}" placeholder="e.g. S. Hithadhoo"></div>
+    <div class="field"><label>Mobile number(s)</label><div id="fPhones">${(phonesOf(s).length ? phonesOf(s) : ['']).map((n) =>
+      `<input class="inp" data-phone inputmode="tel" maxlength="16" placeholder="e.g. 7771234" value="${esc(n)}" style="margin-bottom:8px">`).join('')}</div>
+      <button class="addb" id="fAddPhone" type="button" style="margin-top:0">${ic('plus')}Add another number</button></div>
     <div class="two"><div class="field"><label>ID card number</label><input class="inp" id="fId" maxlength="20" value="${esc(p.idCard || '')}" placeholder="A123456"></div>
       <div class="field"><label>Record card number</label><input class="inp" id="fRec" maxlength="30" value="${esc(p.recordCard || '')}"></div></div>` : ''}
     ${D.me.admin ? `<div class="field"><label>Last promotion date (admin)</label><input class="inp" type="date" id="fPromo" value="${esc(p.promotion || '')}"></div>` : ''}
     <div class="days">🔒 Date of birth, address, ID card, record card, promotion, BFT and CQT are visible only to ${esc(s.name)}, editors and the CO.</div>
     <button class="btn" id="fSave">${ic('check')}Save</button>`, () => {
+    if ($('#fAddPhone')) $('#fAddPhone').onclick = () => {
+      const i = document.createElement('input'); i.className = 'inp'; i.dataset.phone = ''; i.inputMode = 'tel'; i.maxLength = 16; i.placeholder = 'e.g. 7771234';
+      i.style.marginBottom = '8px'; $('#fPhones').appendChild(i); i.focus(); haptic('tap');
+    };
     $('#fSave').onclick = async () => {
       const f = {sn: s.sn};
+      if (personal) {
+        f.phones = [...document.querySelectorAll('#fPhones [data-phone]')].map((x) => x.value.trim()).filter(Boolean);
+        const bad = f.phones.find((n) => !/^\+?\d{7,15}$/.test(n.replace(/[\s-]/g, '')));
+        if (bad) return toast('Check the number: ' + bad, true);
+      }
       if (personal) Object.assign(f, {fullName: $('#fFull').value.trim(), rank: $('#fRank').value, dob: $('#fDob').value, house: $('#fHouse').value.trim(),
         island: $('#fIsland').value.trim(), idCard: $('#fId').value.trim(), recordCard: $('#fRec').value.trim()});
       else Object.assign(f, {fullName: p.fullName || '', dob: p.dob || '', house: p.house || '', island: p.island || '', idCard: p.idCard || '', recordCard: p.recordCard || ''});
@@ -1464,7 +1487,28 @@ function switchTab(t) { tab = t; haptic('tap'); window.scrollTo({top: 0}); rende
 document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
 $('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : tab === 'leave' ? planForm() : tab === 'tasks' ? taskForm() : offForm(''); };
 $('#scrim').onclick = closeSheet;
-$('#refresh').onclick = () => { haptic('tap'); load(true); };
+// Swipe down from the top to refresh.
+(() => {
+  let startY = null, dist = 0;
+  const ptr = $('#ptr'), sheetOpen = () => $('#sheet').classList.contains('on');
+  document.addEventListener('touchstart', (e) => {
+    startY = window.scrollY <= 0 && !sheetOpen() && !ptr.classList.contains('spin') ? e.touches[0].clientY : null; dist = 0;
+  }, {passive: true});
+  document.addEventListener('touchmove', (e) => {
+    if (startY === null) return;
+    dist = e.touches[0].clientY - startY;
+    if (dist <= 0) { ptr.style.transform = ''; ptr.style.opacity = ''; return; }
+    const pull = Math.min(dist * 0.5, 80);
+    ptr.style.opacity = Math.min(1, pull / 50);
+    ptr.style.transform = `translate(-50%, ${pull}px) rotate(${pull * 4}deg)`;
+  }, {passive: true});
+  document.addEventListener('touchend', () => {
+    if (startY === null) return;
+    startY = null;
+    if (dist * 0.5 >= 55) { haptic('tap'); load(true); }
+    else { ptr.style.transform = ''; ptr.style.opacity = ''; }
+  });
+})();
 $('#alertBtn').onclick = () => { haptic('tap'); stack = []; push(alertSheet); };
 
 // ---------- demo data (made-up people, for previewing outside Telegram with ?demo) ----------
@@ -1520,6 +1564,7 @@ function demoApi(action, f) {
   if (action === 'removePhoto') { delete W.photos[f.sn]; person(f.sn).photo = ''; msg = 'Photo removed'; }
   const P = (id) => W.plans.find((x) => x.id === id), dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
   if (W.me.admin) W.staff.forEach((x) => { W.profiles[x.sn] = W.profiles[x.sn] || {private:true, fullName:'', bft:[], cqt:[]}; });
+  if (action === 'saveProfile' && f.phones) person(f.sn).phone = f.phones.join(', ');
   if (action === 'saveProfile') { const p = W.profiles[f.sn] = Object.assign(W.profiles[f.sn] || {private:true, bft:[], cqt:[]}, f); if (f.rank) person(f.sn).rank = f.rank; msg = 'Profile saved'; }
   if (action === 'saveBft') { const p = W.profiles[f.sn] = W.profiles[f.sn] || {private:true, bft:[], cqt:[]}; p.bft = p.bft.filter((x) => x.attempt !== f.attempt).concat([{attempt:f.attempt, pushups:f.pushups === '' ? '' : +f.pushups, situps:f.situps === '' ? '' : +f.situps, run:f.run, total:f.total === '' ? '' : +f.total, result:f.result}]).sort((a, b) => (a.attempt < b.attempt ? 1 : -1)); msg = 'BFT saved'; }
   if (action === 'deleteBft') { W.profiles[f.sn].bft = W.profiles[f.sn].bft.filter((x) => x.attempt !== f.attempt); msg = 'BFT removed'; }
