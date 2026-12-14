@@ -41,6 +41,7 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-home:before{content:"\e9d2"}
 .fi-rr-hourglass:before{content:"\e9f2"}
 .fi-rr-hourglass-end:before{content:"\e9f3"}
+.fi-rr-id-badge:before{content:"\ea2f"}
 .fi-rr-info:before{content:"\ea4f"}
 .fi-rr-leave:before{content:"\eb19"}
 .fi-rr-link:before{content:"\eb4e"}
@@ -306,6 +307,20 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
 .checks input{width:18px;height:18px;accent-color:var(--blue)}
 input[type=range]{width:100%;accent-color:var(--blue)}
 .pct{font-size:28px;font-weight:780;text-align:center;margin:2px 0 6px}
+/* personnel profile */
+.pcard{padding:6px 14px;margin-top:10px}
+.prow{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;font-size:14px;align-items:baseline}
+.prow+.prow{border-top:1px solid var(--track)}
+.prow span{color:var(--muted);font-size:12.5px;flex:none}
+.prow b{font-weight:600;text-align:right;word-break:break-word}
+.lockn{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:var(--r-md);background:var(--glass-2);border:1px solid var(--stroke);color:var(--muted);font-size:13px;margin-top:10px}
+.att{padding:10px 2px}.att+.att{border-top:1px solid var(--track)}
+.att .h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+.att .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.att .g div{background:var(--glass-2);border:1px solid var(--stroke);border-radius:10px;padding:6px;text-align:center}
+.att .g b{display:block;font-size:15px}.att .g span{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
+.gr{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-weight:800;font-size:15px;color:#fff}
+.addb{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px dashed var(--stroke);background:transparent;color:var(--blue);font-weight:650;cursor:pointer}
 /* shifts */
 .shifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .shiftc{padding:14px 16px;border-radius:var(--r-md)}
@@ -370,7 +385,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '23';
+const APP_VERSION = '24';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -800,13 +815,14 @@ function personSheet(sn) {
   return `${stack.length > 1 ? head('', '') : ''}
     <div class="profile">
       <div class="bigav">${p ? `<div class="av"><img src="${p}" alt=""></div>` : `<div class="av">${esc(s.rank)}</div>`}
-        ${isEditor() ? `<button class="cam" id="pCam" aria-label="Change photo">${ic('camera')}</button>` : ''}</div>
+        ${isEditor() || D.me.sn === s.sn ? `<button class="cam" id="pCam" aria-label="Change photo">${ic('camera')}</button>` : ''}</div>
       <h2>${esc(s.rank)} ${esc(s.name)}</h2>${s.dhivehi ? `<div class="dv">${esc(s.dhivehi)}</div>` : ''}<div class="sub">SN ${esc(s.sn)}</div>
     </div>
     <div class="status" style="background:${tint(k ? k.color : 'var(--green)', 18)};color:${k ? k.color : 'var(--green)'}">
       ${k ? `${ic(k.icon)}<span>${esc(k.label)} · ${offLine(s.off)}</span>` : `${ic('check-circle')}<span>On parade</span>`}</div>
     <div class="kv">${kv('building', 'Department', s.dept)}${kv('briefcase', 'Appointment', s.appt)}${kv('clock', 'Duty shift', s.shift ? shiftName(s.shift) : '')}${kv('shield-check', 'Unit', s.unit)}${kv('marker', 'Posted to', s.postedTo)}
       ${kv('calendar', 'Posted', fmtY(s.posted))}${kv('hourglass-end', overdue ? 'Post out · overdue' : 'Post out', fmtY(s.postout))}${kv('clock', 'Duration', s.duration)}${kv('phone-call', 'Phone', s.phone)}${kv('comment-alt', 'Remarks', s.remarks, true)}</div>
+    ${profileBlock(s)}
     ${historyBlock(s.sn)}
     ${isEditor() ? `<div class="actions">
       ${s.off ? `<button class="btn" id="aBack">${ic('check')}Back on parade</button>` : `<button class="btn" id="aOff">${ic('calendar-clock')}Mark off parade</button>`}
@@ -816,8 +832,9 @@ function personSheet(sn) {
 }
 
 function wirePerson(s) {
+  wireProfile(s);
+  if ($('#pCam')) $('#pCam').onclick = () => { haptic('tap'); const inp = $('#photoInput'); inp.value = ''; inp.onchange = () => uploadPhoto(s.sn, inp.files[0]); inp.click(); };
   if (!isEditor() || !$('#pCam')) return;
-  $('#pCam').onclick = () => { haptic('tap'); const inp = $('#photoInput'); inp.value = ''; inp.onchange = () => uploadPhoto(s.sn, inp.files[0]); inp.click(); };
   if ($('#aBack')) $('#aBack').onclick = () => edit('back', {sn: s.sn}, `${s.rank} ${s.name} is back on parade`, true);
   if ($('#aOff')) $('#aOff').onclick = () => offForm(s.sn);
   $('#aEdit').onclick = () => editForm(s.sn);
@@ -832,7 +849,7 @@ async function uploadPhoto(sn, file) {
   let data;
   try { data = await shrinkPhoto(file); } catch (e) { haptic('error'); return toast(e.message, true); }
   toast('Uploading photo…');
-  if (await edit('setPhoto', {sn, data}, 'Photo saved', true)) {
+  if (await edit(isEditor() ? 'setPhoto' : 'setMyPhoto', {sn, data}, 'Photo saved', true)) {
     const s = D.staff.find((x) => x.sn === sn);
     if (s && s.photo) cachePhoto(sn, {v: s.photo, data});
     render(); refreshSheet();
@@ -1012,6 +1029,121 @@ function taskForm(t) {
       if (t) { if (await edit('editTask', Object.assign({id: t.id}, f), 'Task updated', true)) pop(); }
       else edit('addTask', f);
     };
+  });
+}
+
+// ---------- personnel profile ----------
+const GRADES = {F:{label:'Fail', color:'#e5484d'}, Q:{label:'Qualified', color:'#3b6fe0'}, M:{label:'Marksman', color:'#0891b2'}, S:{label:'Sharp Shooter', color:'#7c3aed'}, E:{label:'Expert', color:'#2fa36b'}};
+const canEditPersonal = (sn) => isEditor() || (D.me.sn && D.me.sn === sn);
+function ymdSince(from) {
+  if (!from) return '';
+  const [fy, fm, fd] = from.split('-').map(Number), [ty, tm, td] = D.today.split('-').map(Number);
+  let y = ty - fy, m = tm - fm, d = td - fd;
+  if (d < 0) { m--; d += new Date(Date.UTC(ty, tm - 1, 0)).getUTCDate(); }
+  if (m < 0) { y--; m += 12; }
+  return y < 0 ? '' : `${y}Y ${m}M ${d}D`;
+}
+function ageOf(dob) { const r = ymdSince(dob); return r ? r.split('Y')[0] + ' yrs' : ''; }
+function profileBlock(s) {
+  const p = (D.profiles || {})[s.sn] || {};
+  const prow = (label, v) => v ? `<div class="prow"><span>${label}</span><b>${v}</b></div>` : '';
+  let html = `<div class="label" style="margin-top:6px">${ic('id-badge')}Profile</div>
+    <section class="glass card pcard">${prow('Full name', esc(p.fullName || s.name))}${prow('Service number', esc(s.sn))}${prow('Rank', esc(s.rank))}</section>`;
+  if (!p.private) return html + `<div class="lockn">${ic('lock')}Private details are visible only to ${esc(s.name)}, editors and the CO.</div>`;
+  const addr = [p.house, p.island].filter(Boolean).map(esc).join(', ');
+  html += `<section class="glass card pcard">${prow('Date of birth', p.dob ? fmtY(p.dob) + ' · ' + ageOf(p.dob) : '<span style="color:var(--faint)">Not set</span>')}
+      ${prow('Address', addr || '<span style="color:var(--faint)">Not set</span>')}${prow('ID card', esc(p.idCard) || '<span style="color:var(--faint)">Not set</span>')}
+      ${prow('Record card', esc(p.recordCard) || '<span style="color:var(--faint)">Not set</span>')}
+      ${prow('Last promotion', p.promotion ? fmtY(p.promotion) : '<span style="color:var(--faint)">Not set</span>')}${prow('Time in rank', ymdSince(p.promotion) || '—')}</section>
+    ${canEditPersonal(s.sn) || D.me.admin ? `<button class="btn ghost" id="prEdit" style="margin-top:10px">${ic('pencil')}${D.me.sn === s.sn ? 'Edit my profile' : 'Edit profile'}</button>` : ''}`;
+  const bft = p.bft || [], cqt = p.cqt || [];
+  html += `<div class="label">${ic('running')}BFT · 2 per year</div><section class="glass card pcard">${bft.length ? bft.map((b) => `
+      <div class="att ${D.me.admin ? 'tap' : ''}" data-bft="${esc(b.attempt)}"><div class="h"><span>${esc(b.attempt)}</span>
+        ${b.result ? `<span class="badge" style="background:${tint(b.result === 'PASS' ? 'var(--green)' : 'var(--red)', 20)};color:${b.result === 'PASS' ? 'var(--green)' : 'var(--red)'}">${b.result === 'PASS' ? 'Pass' : 'Fail'}</span>` : ''}</div>
+        <div class="g"><div><b>${b.pushups === '' ? '—' : b.pushups}</b><span>Push-ups</span></div><div><b>${b.situps === '' ? '—' : b.situps}</b><span>Sit-ups</span></div>
+          <div><b>${esc(b.run) || '—'}</b><span>Run</span></div><div><b>${b.total === '' ? '—' : b.total}</b><span>Marks</span></div></div></div>`).join('')
+      : '<div class="empty" style="padding:14px">No BFT results yet</div>'}
+      ${D.me.admin ? `<button class="addb" id="bftAdd">${ic('plus')}Add BFT result</button>` : ''}</section>`;
+  html += `<div class="label">${ic('shield-check')}CQT · 1 per year</div><section class="glass card pcard">${cqt.length ? cqt.map((c) => { const g = GRADES[c.grade];
+      return `<div class="prow ${D.me.admin ? 'tap' : ''}" data-cqt="${esc(c.year)}" style="align-items:center"><span style="font-size:14px;color:var(--text);font-weight:700">${esc(c.year)}</span>
+        <b style="display:flex;align-items:center;gap:10px">${c.score === '' ? '' : `<span style="color:var(--muted);font-weight:600;font-size:13px">${c.score} pts</span>`}
+        ${g ? `<span style="font-size:13px;color:var(--muted);font-weight:600">${g.label}</span><span class="gr" style="background:${g.color}">${c.grade}</span>` : ''}</b></div>`; }).join('')
+      : '<div class="empty" style="padding:14px">No CQT results yet</div>'}
+      ${D.me.admin ? `<button class="addb" id="cqtAdd">${ic('plus')}Add CQT result</button>` : ''}</section>`;
+  return html;
+}
+function wireProfile(s) {
+  const p = (D.profiles || {})[s.sn] || {};
+  if ($('#prEdit')) $('#prEdit').onclick = () => profileForm(s);
+  if ($('#bftAdd')) $('#bftAdd').onclick = () => bftForm(s);
+  if ($('#cqtAdd')) $('#cqtAdd').onclick = () => cqtForm(s);
+  if (D.me.admin) {
+    document.querySelectorAll('#sheetBody [data-bft]').forEach((el) => el.onclick = () => bftForm(s, (p.bft || []).find((b) => b.attempt === el.dataset.bft)));
+    document.querySelectorAll('#sheetBody [data-cqt]').forEach((el) => el.onclick = () => cqtForm(s, (p.cqt || []).find((c) => c.year === el.dataset.cqt)));
+  }
+}
+function profileForm(s) {
+  const p = (D.profiles || {})[s.sn] || {}, personal = canEditPersonal(s.sn);
+  form(head(D.me.sn === s.sn ? 'Edit my profile' : 'Edit profile', `${esc(s.rank)} ${esc(s.name)} · SN ${esc(s.sn)}`) + `
+    ${personal ? `<div class="field"><label>Full name (English)</label><input class="inp" id="fFull" maxlength="100" value="${esc(p.fullName || s.name)}"></div>
+    <div class="two"><div class="field"><label>Rank</label><select class="inp" id="fRank">${D.rankList.map((r) => `<option ${r === s.rank ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+      <div class="field"><label>Date of birth</label><input class="inp" type="date" id="fDob" value="${esc(p.dob || '')}"></div></div>
+    <div class="field"><label>House name</label><input class="inp" id="fHouse" maxlength="80" value="${esc(p.house || '')}" placeholder="e.g. Fehimaage"></div>
+    <div class="field"><label>Atoll &amp; Island</label><input class="inp" id="fIsland" maxlength="80" value="${esc(p.island || '')}" placeholder="e.g. S. Hithadhoo"></div>
+    <div class="two"><div class="field"><label>ID card number</label><input class="inp" id="fId" maxlength="20" value="${esc(p.idCard || '')}" placeholder="A123456"></div>
+      <div class="field"><label>Record card number</label><input class="inp" id="fRec" maxlength="30" value="${esc(p.recordCard || '')}"></div></div>` : ''}
+    ${D.me.admin ? `<div class="field"><label>Last promotion date (admin)</label><input class="inp" type="date" id="fPromo" value="${esc(p.promotion || '')}"></div>` : ''}
+    <div class="days">🔒 Date of birth, address, ID card, record card, promotion, BFT and CQT are visible only to ${esc(s.name)}, editors and the CO.</div>
+    <button class="btn" id="fSave">${ic('check')}Save</button>`, () => {
+    $('#fSave').onclick = async () => {
+      const f = {sn: s.sn};
+      if (personal) Object.assign(f, {fullName: $('#fFull').value.trim(), rank: $('#fRank').value, dob: $('#fDob').value, house: $('#fHouse').value.trim(),
+        island: $('#fIsland').value.trim(), idCard: $('#fId').value.trim(), recordCard: $('#fRec').value.trim()});
+      else Object.assign(f, {fullName: p.fullName || '', dob: p.dob || '', house: p.house || '', island: p.island || '', idCard: p.idCard || '', recordCard: p.recordCard || ''});
+      if (D.me.admin) f.promotion = $('#fPromo').value;
+      if (await edit('saveProfile', f, 'Profile saved', true)) pop();
+    };
+  });
+}
+function bftForm(s, b) {
+  const y = D.today.slice(0, 4), have = ((D.profiles[s.sn] || {}).bft || []).map((x) => x.attempt);
+  const def = b ? b.attempt : !have.includes(y + '-1') ? y + '-1' : !have.includes(y + '-2') ? y + '-2' : '';
+  let result = b ? b.result : '';
+  form(head(b ? 'Edit BFT ' + esc(b.attempt) : 'Add BFT result', `${esc(s.rank)} ${esc(s.name)}`) + `
+    <div class="field"><label>Attempt (year-1 or year-2)</label><input class="inp" id="bA" maxlength="6" value="${esc(def)}" ${b ? 'readonly' : ''} placeholder="2026-1"></div>
+    <div class="two"><div class="field"><label>Push-ups</label><input class="inp" id="bP" inputmode="numeric" value="${b && b.pushups !== '' ? b.pushups : ''}"></div>
+      <div class="field"><label>Sit-ups</label><input class="inp" id="bS" inputmode="numeric" value="${b && b.situps !== '' ? b.situps : ''}"></div></div>
+    <div class="two"><div class="field"><label>Run (mm:ss)</label><input class="inp" id="bR" inputmode="numeric" maxlength="5" placeholder="12:45" value="${b ? esc(b.run) : ''}"></div>
+      <div class="field"><label>Total marks</label><input class="inp" id="bT" inputmode="numeric" value="${b && b.total !== '' ? b.total : ''}"></div></div>
+    <div class="field"><label>Result</label><div class="pick" id="bRes"><button data-r="PASS">${ic('check')}Pass</button><button data-r="FAIL">${ic('cross-circle')}Fail</button></div></div>
+    <button class="btn" id="bGo">${ic('check')}Save</button>${b ? `<button class="btn ghost red" id="bDel" style="margin-top:9px">${ic('trash')}Delete this attempt</button>` : ''}`, () => {
+    const draw = () => document.querySelectorAll('#bRes button').forEach((x) => x.classList.toggle('on', x.dataset.r === result));
+    document.querySelectorAll('#bRes button').forEach((x) => x.onclick = () => { result = x.dataset.r; haptic('tap'); draw(); }); draw();
+    $('#bR').oninput = () => { const v = $('#bR').value.replace(/[^0-9]/g, '').slice(0, 4); $('#bR').value = v.length > 2 ? v.slice(0, v.length - 2) + ':' + v.slice(-2) : v; };
+    $('#bGo').onclick = async () => {
+      const f = {sn: s.sn, attempt: $('#bA').value.trim(), pushups: $('#bP').value.trim(), situps: $('#bS').value.trim(), run: $('#bR').value.trim(), total: $('#bT').value.trim(), result};
+      if (!/^\d{4}-[12]$/.test(f.attempt)) return toast('Attempt must be like 2026-1 or 2026-2', true);
+      if (f.run && !/^\d{1,2}:[0-5]\d$/.test(f.run)) return toast('Run time must be mm:ss', true);
+      if (await edit('saveBft', f, 'BFT saved', true)) pop();
+    };
+    if ($('#bDel')) $('#bDel').onclick = () => confirmThen(`Delete BFT ${b.attempt}?`, async () => { if (await edit('deleteBft', {sn: s.sn, attempt: b.attempt}, 'BFT removed', true)) pop(); });
+  });
+}
+function cqtForm(s, c) {
+  let grade = c ? c.grade : '';
+  form(head(c ? 'Edit CQT ' + esc(c.year) : 'Add CQT result', `${esc(s.rank)} ${esc(s.name)}`) + `
+    <div class="two"><div class="field"><label>Year</label><input class="inp" id="cY" inputmode="numeric" maxlength="4" value="${esc(c ? c.year : D.today.slice(0, 4))}" ${c ? 'readonly' : ''}></div>
+      <div class="field"><label>Total score</label><input class="inp" id="cS" inputmode="decimal" value="${c && c.score !== '' ? c.score : ''}"></div></div>
+    <div class="field"><label>Grade</label><div class="pick" id="cG">${Object.keys(GRADES).map((k) => `<button data-g="${k}"><span class="gr" style="width:22px;height:22px;font-size:12px;border-radius:7px;background:${GRADES[k].color}">${k}</span>${GRADES[k].label}</button>`).join('')}</div></div>
+    <button class="btn" id="cGo">${ic('check')}Save</button>${c ? `<button class="btn ghost red" id="cDel" style="margin-top:9px">${ic('trash')}Delete this year</button>` : ''}`, () => {
+    const draw = () => document.querySelectorAll('#cG button').forEach((x) => x.classList.toggle('on', x.dataset.g === grade));
+    document.querySelectorAll('#cG button').forEach((x) => x.onclick = () => { grade = x.dataset.g; haptic('tap'); draw(); }); draw();
+    $('#cGo').onclick = async () => {
+      const f = {sn: s.sn, year: $('#cY').value.trim(), score: $('#cS').value.trim(), grade};
+      if (!/^\d{4}$/.test(f.year)) return toast('Year must be like 2026', true);
+      if (await edit('saveCqt', f, 'CQT saved', true)) pop();
+    };
+    if ($('#cDel')) $('#cDel').onclick = () => confirmThen(`Delete CQT ${c.year}?`, async () => { if (await edit('deleteCqt', {sn: s.sn, year: c.year}, 'CQT removed', true)) pop(); });
   });
 }
 
@@ -1304,12 +1436,22 @@ function demoApi(action, f) {
     return Promise.resolve({ok:false, error:'not_allowed', join: window.__dj, message:''});
   }
   const today = new Date().toISOString().slice(0, 10), add = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  if (!window.__demo && window.__real) {
+    // Local admin preview with real staff (file kept on this Mac only, never published).
+    const R = window.__real;
+    window.__demo = {me:{id:1818465987, name:'Admin preview', role:'editor', sn:'8446', approver:true, admin:true}, today, updated:'now', photos:R.photos, linked:{'8446':1},
+      staff:R.staff, offs:R.offs, plans:[], past:[], tasks:[], profiles:{}, alert:{code:'GREEN', setBy:'', setAt:0}, next:100, shifted:1};
+    window.SHD = {}; window.DVN = {};
+    R.staff.forEach((s) => { window.SHD[s.sn] = s.shift; window.DVN[s.sn] = s.dhivehi; });
+  }
   if (!window.__demo) {
     const st = (sn, rank, name, dept, appt, posted, postout, remarks = '') => ({sn, rank, name, dhivehi:'', unit:'U1', dept, appt, postedTo:'', duration:'1 Yr', posted, postout, remarks, phone:'', off:null, photo:''});
     window.DVN = {'1001':'ޙަސަން ޢަލީ','1004':'މަރިޔަމް ލީނާ','1008':'ޢަލީ ރިޔާޒް'};
     window.SHD = {'1001':'2','1002':'1','1003':'','1004':'2','1005':'','1006':'1','1007':'2','1008':'2','1009':'1','1010':'2'};
     window.__demo = {
-      me:{id:1, name:'Demo', role:'editor', sn:new URLSearchParams(location.search).has('unlinked') ? '' : '1004', approver:true},
+      me:{id:1, name:'Demo', role:'editor', sn:new URLSearchParams(location.search).has('unlinked') ? '' : '1004', approver:true, admin:true},
+      profiles:{'1004':{fullName:'Mariyam Leena Ahmed',private:true,dob:'1996-04-12',house:'Rosevilla',island:'K. Malé',idCard:'A987654',recordCard:'RC-1004',promotion:'2024-07-01',
+        bft:[{attempt:'2026-2',pushups:32,situps:41,run:'14:05',total:228,result:'PASS'},{attempt:'2026-1',pushups:29,situps:38,run:'14:40',total:210,result:'PASS'}],cqt:[{year:'2026',score:86,grade:'M'},{year:'2025',score:71,grade:'Q'}]}},
       tasks:[{id:1,title:'Prepare range card for Thursday',details:'Lanes 1–6, 50 m',by:'MAJ Moosa Rasheed',bySn:'1005',toSn:'1004',to:'CPL Mariyam Leena',due:add(2),priority:'HIGH',status:'IN_PROGRESS',progress:40,visibility:'ALL',viewers:[],mine:true,owner:false,
         updates:[{at:Date.now()-864e5,by:'CPL Mariyam Leena',progress:40,note:'Lanes 1–3 measured'}]},
         {id:2,title:'Update weapon register',details:'',by:'CPL Mariyam Leena',bySn:'1004',toSn:'1008',to:'SFC Ali Riyaz',due:add(-1),priority:'URGENT',status:'OPEN',progress:0,visibility:'PRIVATE',viewers:[],mine:false,owner:true,updates:[]},
@@ -1335,6 +1477,12 @@ function demoApi(action, f) {
   if (action === 'setPhoto') { const v = String(Date.now()); W.photos[f.sn] = {v, data:f.data}; person(f.sn).photo = v; msg = 'Photo saved'; }
   if (action === 'removePhoto') { delete W.photos[f.sn]; person(f.sn).photo = ''; msg = 'Photo removed'; }
   const P = (id) => W.plans.find((x) => x.id === id), dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+  if (W.me.admin) W.staff.forEach((x) => { W.profiles[x.sn] = W.profiles[x.sn] || {private:true, fullName:'', bft:[], cqt:[]}; });
+  if (action === 'saveProfile') { const p = W.profiles[f.sn] = Object.assign(W.profiles[f.sn] || {private:true, bft:[], cqt:[]}, f); if (f.rank) person(f.sn).rank = f.rank; msg = 'Profile saved'; }
+  if (action === 'saveBft') { const p = W.profiles[f.sn] = W.profiles[f.sn] || {private:true, bft:[], cqt:[]}; p.bft = p.bft.filter((x) => x.attempt !== f.attempt).concat([{attempt:f.attempt, pushups:f.pushups === '' ? '' : +f.pushups, situps:f.situps === '' ? '' : +f.situps, run:f.run, total:f.total === '' ? '' : +f.total, result:f.result}]).sort((a, b) => (a.attempt < b.attempt ? 1 : -1)); msg = 'BFT saved'; }
+  if (action === 'deleteBft') { W.profiles[f.sn].bft = W.profiles[f.sn].bft.filter((x) => x.attempt !== f.attempt); msg = 'BFT removed'; }
+  if (action === 'saveCqt') { const p = W.profiles[f.sn] = W.profiles[f.sn] || {private:true, bft:[], cqt:[]}; p.cqt = p.cqt.filter((x) => x.year !== f.year).concat([{year:f.year, score:f.score === '' ? '' : +f.score, grade:f.grade}]).sort((a, b) => (a.year < b.year ? 1 : -1)); msg = 'CQT saved'; }
+  if (action === 'deleteCqt') { W.profiles[f.sn].cqt = W.profiles[f.sn].cqt.filter((x) => x.year !== f.year); msg = 'CQT removed'; }
   if (action === 'exportRecords') return Promise.resolve({ok: true, message: '✅ PDF sent to your Telegram chat (demo).'});
   if (action === 'addTask') { const to = person(f.toSn); W.tasks.push({id: W.next++, title: f.title, details: f.details, by: 'Demo', bySn: W.me.sn, toSn: f.toSn, to: to.rank + ' ' + to.name, due: f.due, priority: f.priority, status: 'OPEN', progress: 0,
     visibility: f.visibility, viewers: f.viewers || [], mine: f.toSn === W.me.sn, owner: true, updates: []}); msg = 'Task assigned to ' + to.rank + ' ' + to.name; }
@@ -1372,7 +1520,7 @@ function demoApi(action, f) {
     groups:groups.map((g) => ({name:g.name, rows:g.depts.map((d) => ({dept:d, posted:W.staff.filter((s) => s.dept === d).length, off:W.staff.filter((s) => s.dept === d && s.off).length}))})),
     ranks:{officers:W.staff.filter((s) => OFFICERS.includes(s.rank)).length, wos:W.staff.filter((s) => WOS.includes(s.rank)).length, enlisted:W.staff.filter((s) => !OFFICERS.includes(s.rank) && !WOS.includes(s.rank)).length},
     rankList:['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT','CWO','WO 4','WO 3','WO 2','WO 1','CSM','SM','1SG','SFC','SSGT','SGT','CPL','LCPL','PTE'],
-    fields:FIELD_LABELS, staff:W.staff, active, upcoming, plans:W.plans, history, alert:W.alert, canSetAlert:true, tasks:W.tasks, seesAllTasks:true,
+    fields:FIELD_LABELS, staff:W.staff, active, upcoming, plans:W.plans, history, alert:W.alert, canSetAlert:true, tasks:W.tasks, seesAllTasks:true, profiles:W.profiles,
     alertLevels:[['RED-2','Red 2','red','2'],['RED-1','Red 1','red','1'],['AMBER-2','Amber 2','amber','2'],['AMBER-1','Amber 1','amber','1'],['YELLOW-2','Yellow 2','yellow','2'],
       ['YELLOW-1','Yellow 1','yellow','1'],['BLUE-2','Blue 2','blue','2'],['BLUE-1','Blue 1','blue','1'],['GREEN','Green','green','']].map(([code, label, color, num]) => ({code, label, color, num})),
   }));
@@ -1387,7 +1535,8 @@ if (tg) {
   tg.BackButton.onClick(() => (stack.length > 1 ? pop() : closeSheet()));
 }
 applyTheme();
-if (DEMO || (tg && tg.initData)) load();
+if (new URLSearchParams(location.search).has('real')) fetch('../preview/real.json').then((r) => r.json()).then((j) => { window.__real = j; load(); });
+else if (DEMO || (tg && tg.initData)) load();
 else gate({message: 'This app works inside Telegram. Open it from the MCTS bot menu.'});
 </script>
 </body>
