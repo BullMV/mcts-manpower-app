@@ -35,6 +35,7 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-compass-alt:before{content:"\e50f"}
 .fi-rr-cross-circle:before{content:"\e577"}
 .fi-rr-exclamation:before{content:"\e717"}
+.fi-rr-file-pdf:before{content:"\e7bc"}
 .fi-rr-ghost:before{content:"\e8b5"}
 .fi-rr-graduation-cap:before{content:"\e8e9"}
 .fi-rr-home:before{content:"\e9d2"}
@@ -49,6 +50,7 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-open:before{content:"\ed32"}
 .fi-rr-paper-plane:before{content:"\ed67"}
 .fi-rr-pencil:before{content:"\edaa"}
+.fi-rr-pending:before{content:"\edaf"}
 .fi-rr-people:before{content:"\edb2"}
 .fi-rr-phone-call:before{content:"\ee13"}
 .fi-rr-picture:before{content:"\ee34"}
@@ -56,6 +58,7 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-plus:before{content:"\ee7f"}
 .fi-rr-q:before{content:"\eeee"}
 .fi-rr-rank:before{content:"\ef1d"}
+.fi-rr-rec:before{content:"\ef26"}
 .fi-rr-refresh:before{content:"\ef4b"}
 .fi-rr-running:before{content:"\efbd"}
 .fi-rr-s:before{content:"\efc3"}
@@ -367,7 +370,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '22';
+const APP_VERSION = '23';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -585,6 +588,7 @@ function render() {
     s.oninput = () => { query = s.value; render(); };
   }
   document.querySelectorAll('.seg button[data-seg]').forEach((b) => b.onclick = () => { offSeg = b.dataset.seg; haptic('tap'); render(); });
+  if (tab === 'off' && offSeg === 'rec') wireRecords($('#main'), recF, 'tab');
   document.querySelectorAll('.seg button[data-tseg]').forEach((b) => b.onclick = () => { taskSeg = b.dataset.tseg; haptic('tap'); render(); });
   document.querySelectorAll('.seg button[data-shift]').forEach((b) => b.onclick = () => { shiftFilter = b.dataset.shift; haptic('tap'); render(); });
 }
@@ -687,9 +691,12 @@ function personRow(s, showDept = true) {
 }
 
 function offView() {
+  const seg = `<div class="seg glass"><button data-seg="today" class="${offSeg === 'today' ? 'on' : ''}">Today · ${D.active.length}</button>
+    <button data-seg="up" class="${offSeg === 'up' ? 'on' : ''}">Upcoming · ${D.upcoming.length}</button>
+    <button data-seg="rec" class="${offSeg === 'rec' ? 'on' : ''}">${ic('time-past')} Records</button></div>`;
+  if (offSeg === 'rec') return seg + recordsBody(recF, 'tab');
   const list = offSeg === 'today' ? D.active : D.upcoming.slice().sort((a, b) => (a.start < b.start ? -1 : 1));
-  return `<div class="seg glass"><button data-seg="today" class="${offSeg === 'today' ? 'on' : ''}">Today · ${D.active.length}</button>
-    <button data-seg="up" class="${offSeg === 'up' ? 'on' : ''}">Upcoming · ${D.upcoming.length}</button></div>
+  return `${seg}
     <section class="glass list">${list.length ? list.map(entryRow).join('')
       : `<div class="empty">${ic(offSeg === 'today' ? 'check-circle' : 'calendar')}${offSeg === 'today' ? 'Everyone is on parade' : 'Nothing planned'}</div>`}</section>`;
 }
@@ -740,6 +747,7 @@ function bind(root) {
   root.querySelectorAll('[data-sn]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => personSheet(el.dataset.sn)); });
   root.querySelectorAll('[data-entry]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => entrySheet(Number(el.dataset.entry))); });
   root.querySelectorAll('[data-group]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => listSheet(el.dataset.group)); });
+  root.querySelectorAll('[data-records]').forEach((el) => el.onclick = () => { haptic('tap'); const f = {sn: el.dataset.records, cat: 'LEAVE', period: 'all'}; push(() => recordsSheet(f)); });
   root.querySelectorAll('[data-task]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => taskSheet(Number(el.dataset.task))); });
   root.querySelectorAll('[data-plan]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => planSheet(Number(el.dataset.plan))); });
   root.querySelectorAll('[data-act]').forEach((el) => el.onclick = () => { haptic('tap'); ({plan: () => planForm(), link: linkForm})[el.dataset.act](); });
@@ -1007,6 +1015,70 @@ function taskForm(t) {
   });
 }
 
+// ---------- records (leave & off-parade history, PDF export) ----------
+const recF = {sn: '', cat: 'LEAVE', period: 'year'};
+function periodRange(p) {
+  if (p === 'year') return {from: D.today.slice(0, 4) + '-01-01', to: ''};
+  if (p === '12m') { const d = new Date(Date.parse(D.today + 'T00:00:00Z') - 365 * 864e5); return {from: d.toISOString().slice(0, 10), to: ''}; }
+  return {from: '', to: ''};
+}
+function recordsQuery(f) {
+  const r = periodRange(f.period);
+  return (D.history || []).filter((x) => (!f.sn || x.sn === f.sn) && (f.cat === 'ALL' || x.cat === f.cat)
+      && (!r.from || (x.end || '9999') >= r.from) && (!r.to || (x.start || '0000') <= r.to))
+    .map((x) => {
+      const end = x.end || (x.start && x.start <= D.today ? D.today : '');
+      const days = x.start && end && end >= x.start ? daysIncl(x.start, end) : 0;
+      const status = x.start && x.start > D.today ? 'Upcoming' : (x.state === 'ACTIVE' && (!x.end || x.end >= D.today)) ? 'Now' : 'Done';
+      const s = D.staff.find((p) => p.sn === x.sn);
+      return Object.assign({}, x, {days, status, who: s ? s.rank + ' ' + s.name : (x.rank + ' ' + x.name).trim() || x.sn});
+    }).sort((a, b) => ((b.start || '') < (a.start || '') ? -1 : (b.start || '') > (a.start || '') ? 1 : b.id - a.id));
+}
+function recordsBody(f, where) {
+  const rows = recordsQuery(f), total = rows.reduce((n, x) => n + x.days, 0);
+  const people = [...new Map((D.history || []).map((x) => [x.sn, x])).keys()];
+  const staffOpts = D.staff.map((s) => [s.sn, s.rank + ' ' + s.name]).concat(people.filter((sn) => !D.staff.some((s) => s.sn === sn)).map((sn) => {
+    const h = D.history.find((x) => x.sn === sn); return [sn, (h.rank + ' ' + h.name).trim() + ' (removed)']; }));
+  const sel = (id, opts, v) => `<select class="inp" data-rf="${id}" data-where="${where}">${opts.map(([k, l]) => `<option value="${esc(k)}" ${k === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const byPerson = {};
+  rows.forEach((x) => { const k = x.sn; byPerson[k] = byPerson[k] || {who: x.who, n: 0, days: 0}; byPerson[k].n++; byPerson[k].days += x.days; });
+  const stColor = {Upcoming: 'var(--green)', Now: 'var(--blue)', Done: 'var(--faint)'};
+  return `<div class="field">${sel('sn', [['', 'All staff']].concat(staffOpts), f.sn)}</div>
+    <div class="two"><div class="field">${sel('cat', [['LEAVE', 'Leave only'], ['ALL', 'All reasons']].concat(Object.keys(CAT).filter((c) => c !== 'LEAVE').map((c) => [c, CAT[c].label])), f.cat)}</div>
+      <div class="field">${sel('period', [['year', 'This year'], ['12m', 'Last 12 months'], ['all', 'All time']], f.period)}</div></div>
+    <div class="summary" style="margin-top:0"><div><b>${rows.length}</b><span>Records</span></div><div><b>${total}</b><span>Days</span></div><div><b>${Object.keys(byPerson).length}</b><span>People</span></div></div>
+    <button class="btn" data-export="${where}" style="margin:12px 0 4px">${ic('file-pdf')}Export PDF to my Telegram</button>
+    <section class="glass card" style="padding:6px 14px;margin-top:10px">${rows.length ? rows.map((x) => { const k = catOf(x.cat);
+      return `<div class="hist"><div class="hi" style="background:${tint(k.color, 20)};color:${k.color}">${ic(k.icon)}</div>
+        <div class="m"><div class="t">${f.sn ? esc(k.label) : esc(x.who) + ' · ' + esc(k.label)}</div>
+        <div class="d">${x.start ? fmtY(x.start) : '…'} → ${x.end ? fmtY(x.end) : 'open'} · ${x.days} day${x.days === 1 ? '' : 's'}${x.details ? ' · ' + esc(x.details) : ''}</div></div>
+        <span class="s" style="color:${stColor[x.status]}">${x.status}</span></div>`; }).join('')
+      : `<div class="empty" style="padding:18px">${ic('calendar')}No records for this selection</div>`}</section>
+    ${!f.sn && rows.length ? `<div class="label">Totals by person</div><section class="glass list">${Object.keys(byPerson).sort((a, b) => byPerson[b].days - byPerson[a].days).map((sn) =>
+      `<div class="row" data-sn="${esc(sn)}"><div class="m"><div class="nm">${esc(byPerson[sn].who)}</div><div class="ds">${byPerson[sn].n} record${byPerson[sn].n === 1 ? '' : 's'}</div></div>
+        <div class="rt" style="font-weight:700;color:var(--text);font-size:15px">${byPerson[sn].days} d</div></div>`).join('')}</section>` : ''}`;
+}
+function recordsSheet(f) {
+  setTimeout(() => wireRecords($('#sheetBody'), f, 'sheet'), 0);
+  return head('Leave records', f.sn ? (D.staff.find((s) => s.sn === f.sn) || {name: f.sn}).name : 'All staff') + recordsBody(f, 'sheet');
+}
+function wireRecords(root, f, where) {
+  root.querySelectorAll(`[data-rf][data-where="${where}"]`).forEach((el) => el.onchange = () => {
+    f[el.dataset.rf] = el.value; haptic('tap');
+    if (where === 'tab') render(); else refreshSheet();
+  });
+  const ex = root.querySelector(`[data-export="${where}"]`);
+  if (ex) ex.onclick = async () => {
+    ex.disabled = true; toast('Making your PDF…');
+    try {
+      const r = periodRange(f.period);
+      const res = await api('exportRecords', {sn: f.sn, cat: f.cat, from: r.from, to: r.to});
+      haptic(res.ok ? 'success' : 'error'); toast(res.message || (res.ok ? 'PDF sent' : 'Could not send'), !res.ok);
+    } catch (e) { toast(e.message, true); }
+    ex.disabled = false;
+  };
+}
+
 // ---------- leave plans ----------
 const pendingPlans = () => D.plans.filter((p) => p.status === 'PENDING').sort((a, b) => (a.start < b.start ? -1 : 1));
 const daysIncl = (a, b) => days(a, b) + 1;
@@ -1123,7 +1195,7 @@ function historyBlock(sn) {
         <div class="m"><div class="t">${esc(k.label)}</div><div class="d">${x.start ? fmtY(x.start) : '…'} → ${x.end ? fmtY(x.end) : 'open'}${dayCount(x) ? ` · ${dayCount(x)} day${dayCount(x) === 1 ? '' : 's'}` : ''}${x.details ? ' · ' + esc(x.details) : ''}</div></div>
         <span class="s" style="color:${w[1]}">${w[0]}</span></div>`; }));
   return `<div class="label" style="margin-top:6px">${ic('time-past')}Leave & duty history</div>
-    <div class="summary"><div><b>${taken}</b><span>Leave days ${year}</span></div><div><b>${planned}</b><span>Planned</span></div><div><b>${h.length}</b><span>Records</span></div></div>
+    <div class="summary"><div><b>${taken}</b><span>Leave days ${year}</span></div><div><b>${planned}</b><span>Planned</span></div><div class="tap" data-records="${esc(sn)}"><b>${h.length}</b><span>Records ›</span></div></div>
     <section class="glass card" style="padding:6px 14px;margin-top:10px">${rows.length ? rows.join('') : `<div class="empty" style="padding:18px">${ic('calendar')}No records yet</div>`}</section>`;
 }
 
@@ -1263,6 +1335,7 @@ function demoApi(action, f) {
   if (action === 'setPhoto') { const v = String(Date.now()); W.photos[f.sn] = {v, data:f.data}; person(f.sn).photo = v; msg = 'Photo saved'; }
   if (action === 'removePhoto') { delete W.photos[f.sn]; person(f.sn).photo = ''; msg = 'Photo removed'; }
   const P = (id) => W.plans.find((x) => x.id === id), dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+  if (action === 'exportRecords') return Promise.resolve({ok: true, message: '✅ PDF sent to your Telegram chat (demo).'});
   if (action === 'addTask') { const to = person(f.toSn); W.tasks.push({id: W.next++, title: f.title, details: f.details, by: 'Demo', bySn: W.me.sn, toSn: f.toSn, to: to.rank + ' ' + to.name, due: f.due, priority: f.priority, status: 'OPEN', progress: 0,
     visibility: f.visibility, viewers: f.viewers || [], mine: f.toSn === W.me.sn, owner: true, updates: []}); msg = 'Task assigned to ' + to.rank + ' ' + to.name; }
   if (action === 'taskProgress') { const x = W.tasks.find((y) => y.id === f.id); const p = f.done ? 100 : f.progress; x.progress = p; x.status = p >= 100 ? 'DONE' : p > 0 ? 'IN_PROGRESS' : 'OPEN';
