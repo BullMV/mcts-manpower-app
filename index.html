@@ -395,7 +395,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '27';
+const APP_VERSION = '28';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -1103,30 +1103,49 @@ function exportForm(s) {
   const p = (D.profiles || {})[s.sn] || {};
   const recs = recordsQuery({sn: s.sn, cat: 'ALL', period: 'all'});
   const chk = (group, val, label, sub, on = true) => `<label><input type="checkbox" data-x="${group}" value="${esc(val)}" ${on ? 'checked' : ''}><span style="flex:1">${label}${sub ? `<br><span style="font-size:12px;color:var(--muted)">${sub}</span>` : ''}</span></label>`;
-  const group = (title, key, items) => items.length ? `<div class="field"><label style="display:flex;justify-content:space-between">${title}
+  const group = (title, key, items, extra = '') => items.length ? `<div class="field"><label style="display:flex;justify-content:space-between">${title}
       <span><a href="#" data-all="${key}" style="color:var(--blue)">All</a> · <a href="#" data-none="${key}" style="color:var(--blue)">None</a></span></label>
-      <div class="checks">${items.join('')}</div></div>` : '';
+      ${extra}<div class="checks">${items.join('')}</div></div>` : '';
+  const phones = phonesOf(s).map(prettyPhone).join(', ');
+  const basic = [['sn', 'Service number', s.sn], ['rank', 'Rank', s.rank], ['fullName', 'Full name', p.fullName || s.name], ['dhivehi', 'Name (Dhivehi)', s.dhivehi],
+    ['dept', 'Department', s.dept], ['appt', 'Appointment', s.appt], ['unit', 'Unit', s.unit], ['shift', 'Duty shift', s.shift ? shiftName(s.shift) : ''], ['mobile', 'Mobile', phones]];
+  const personal = p.private ? [['dob', 'Date of birth', p.dob ? fmtY(p.dob) : ''], ['house', 'House name', p.house], ['island', 'Atoll & island', p.island],
+    ['idCard', 'ID card number', p.idCard], ['recordCard', 'Record card number', p.recordCard]] : [];
+  const service = [['posted', 'Posted date', s.posted ? fmtY(s.posted) : ''], ['postout', 'Post out date', s.postout ? fmtY(s.postout) : ''], ['postedTo', 'Posted to', s.postedTo]]
+    .concat(p.private ? [['promotion', 'Last promotion', p.promotion ? fmtY(p.promotion) : ''], ['timeInRank', 'Time in rank', ymdSince(p.promotion)]] : []);
+  const fieldItems = (list) => list.map(([k, l, v]) => chk('f', k, l, v ? esc(v) : '<i>not set</i>'));
+  const bft = p.private ? (p.bft || []) : [], cqt = p.private ? (p.cqt || []) : [];
+  const years = [...new Set(bft.map((b) => b.attempt.slice(0, 4)))];
   const fileName = `${s.sn} ${s.rank} ${p.fullName || s.name}.pdf`;
   form(head('Export profile', esc(fileName)) + `
-    ${group('Sections', 'sec', [chk('sec', 'photo', 'Photo', s.photo ? '' : 'No photo yet', !!s.photo), chk('sec', 'basic', 'Basic details', 'Service number, rank, full name, department, shift'),
-      ...(p.private ? [chk('sec', 'personal', 'Personal details', 'Date of birth, address, ID card, record card')] : []),
-      chk('sec', 'service', 'Service', p.private ? 'Posted dates, last promotion, time in rank' : 'Posted dates')])}
-    ${p.private ? group('BFT attempts', 'bft', (p.bft || []).map((b) => chk('bft', b.attempt, b.attempt, `${b.pushups === '' ? '—' : b.pushups} push-ups · ${b.situps === '' ? '—' : b.situps} sit-ups · ${esc(b.run) || '—'} · ${b.total === '' ? '—' : b.total} marks · ${b.result === 'PASS' ? 'Pass' : b.result === 'FAIL' ? 'Fail' : '—'}`))) : ''}
-    ${p.private ? group('CQT years', 'cqt', (p.cqt || []).map((c) => chk('cqt', c.year, c.year, `${c.score === '' ? '—' : c.score} pts · ${(GRADES[c.grade] || {label: '—'}).label}`))) : ''}
+    ${group('Photo', 'ph', [chk('ph', 'photo', 'Photo', s.photo ? '' : 'No photo yet', !!s.photo)])}
+    ${group('Basic details', 'fb', fieldItems(basic).map((x) => x.replace('data-x="f"', 'data-x="f" data-g="fb"')))}
+    ${group('Personal details', 'fp', fieldItems(personal).map((x) => x.replace('data-x="f"', 'data-x="f" data-g="fp"')))}
+    ${group('Service', 'fs', fieldItems(service).map((x) => x.replace('data-x="f"', 'data-x="f" data-g="fs"')))}
+    ${bft.length ? group('BFT attempts', 'bft', bft.map((b) => chk('bft', b.attempt, b.attempt, `${b.pushups === '' ? '—' : b.pushups} push-ups · ${b.situps === '' ? '—' : b.situps} sit-ups · ${esc(b.run) || '—'} · ${b.total === '' ? '—' : b.total} marks · ${b.result === 'PASS' ? 'Pass' : b.result === 'FAIL' ? 'Fail' : '—'}`)),
+        years.length > 1 ? `<div class="pick" style="margin-bottom:8px">${years.map((y) => `<button type="button" data-year="${y}">${y} only</button>`).join('')}</div>` : '') +
+      group('BFT columns', 'bc', [['pushups', 'Push-ups'], ['situps', 'Sit-ups'], ['run', 'Run'], ['total', 'Total marks'], ['result', 'Pass / Fail']].map(([k, l]) => chk('bc', k, l))) : ''}
+    ${cqt.length ? group('CQT years', 'cqt', cqt.map((c) => chk('cqt', c.year, c.year, `${c.score === '' ? '—' : c.score} pts · ${(GRADES[c.grade] || {label: '—'}).label}`))) +
+      group('CQT columns', 'cc', [chk('cc', 'score', 'Total score'), chk('cc', 'grade', 'Grade')]) : ''}
     ${group(`Leave &amp; off-parade records (${recs.length})`, 'rec', recs.map((r) => chk('rec', r.id, catOf(r.cat).label + ' · ' + r.days + ' day' + (r.days === 1 ? '' : 's'),
       `${r.start ? fmtY(r.start) : '…'} → ${r.end ? fmtY(r.end) : 'open'}${r.details ? ' · ' + esc(r.details) : ''}`)))}
-    ${!p.private ? `<div class="days">🔒 Private details aren't included: you can only export what you're allowed to see.</div>` : ''}
+    ${!p.private ? `<div class="days">🔒 Private details aren't listed: you can only export what you're allowed to see.</div>` : ''}
     <button class="btn" id="xGo">${ic('file-pdf')}Export PDF to my Telegram</button>`, () => {
+    const boxes = (k) => document.querySelectorAll(`#sheetBody [data-x="${k}"],#sheetBody [data-g="${k}"]`);
     document.querySelectorAll('#sheetBody [data-all],#sheetBody [data-none]').forEach((a) => a.onclick = (ev) => {
-      ev.preventDefault(); const on = !!a.dataset.all, k = a.dataset.all || a.dataset.none;
-      document.querySelectorAll(`#sheetBody [data-x="${k}"]`).forEach((c) => c.checked = on); haptic('tap');
+      ev.preventDefault(); const on = !!a.dataset.all; boxes(a.dataset.all || a.dataset.none).forEach((c) => c.checked = on); haptic('tap');
+    });
+    document.querySelectorAll('#sheetBody [data-year]').forEach((b) => b.onclick = () => {
+      document.querySelectorAll('#sheetBody [data-x="bft"]').forEach((c) => c.checked = c.value.startsWith(b.dataset.year + '-')); haptic('tap');
     });
     $('#xGo').onclick = async () => {
       const got = (k) => [...document.querySelectorAll(`#sheetBody [data-x="${k}"]:checked`)].map((c) => c.value);
-      const sec = got('sec');
-      const f = {sn: s.sn, photo: sec.includes('photo'), basic: sec.includes('basic'), personal: sec.includes('personal'), service: sec.includes('service'),
-        bft: got('bft'), cqt: got('cqt'), records: got('rec').map(Number)};
-      if (!sec.length && !f.bft.length && !f.cqt.length && !f.records.length) return toast('Choose at least one thing', true);
+      const f = {sn: s.sn, photo: got('ph').length > 0, fields: got('f'), bft: got('bft'), cqt: got('cqt'), records: got('rec').map(Number)};
+      if (document.querySelector('#sheetBody [data-x="bc"]')) f.bftCols = got('bc');
+      if (document.querySelector('#sheetBody [data-x="cc"]')) f.cqtCols = got('cc');
+      if (f.bft.length && f.bftCols && !f.bftCols.length) return toast('Tick at least one BFT column', true);
+      if (f.cqt.length && f.cqtCols && !f.cqtCols.length) return toast('Tick Total score or Grade', true);
+      if (!f.photo && !f.fields.length && !f.bft.length && !f.cqt.length && !f.records.length) return toast('Choose at least one thing', true);
       $('#xGo').disabled = true; toast('Making the PDF…');
       try { const r = await api('exportProfile', f); haptic(r.ok ? 'success' : 'error'); toast(r.ok ? 'PDF sent to your Telegram chat' : r.message, !r.ok); if (r.ok) pop(); }
       catch (e) { toast(e.message, true); }
