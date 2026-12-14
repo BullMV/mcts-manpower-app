@@ -11,6 +11,7 @@
 /* UIcons by Flaticon (https://www.flaticon.com/uicons) — only the icons this app uses */
 @font-face { font-family: "uicons-regular-rounded"; src: url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.woff2") format("woff2"), url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.woff") format("woff"), url("https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/webfonts/uicons-regular-rounded.eot#iefix") format("embedded-opentype"); font-display: swap; }
 i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:before, span[class*="fi-rr-"]:before { font-family: uicons-regular-rounded !important; font-style: normal; font-weight: normal !important; font-variant: normal; text-transform: none; line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.fi-rr-0:before{content:"\e001"}
 .fi-rr-1:before{content:"\e003"}
 .fi-rr-2:before{content:"\e007"}
 .fi-rr-3:before{content:"\e009"}
@@ -35,6 +36,7 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-compass-alt:before{content:"\e50f"}
 .fi-rr-cross-circle:before{content:"\e577"}
 .fi-rr-exclamation:before{content:"\e717"}
+.fi-rr-f:before{content:"\e734"}
 .fi-rr-file-pdf:before{content:"\e7bc"}
 .fi-rr-ghost:before{content:"\e8b5"}
 .fi-rr-graduation-cap:before{content:"\e8e9"}
@@ -48,6 +50,7 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-list-check:before{content:"\eb5d"}
 .fi-rr-lock:before{content:"\eb79"}
 .fi-rr-marker:before{content:"\ebce"}
+.fi-rr-mobile:before{content:"\ec49"}
 .fi-rr-open:before{content:"\ed32"}
 .fi-rr-paper-plane:before{content:"\ed67"}
 .fi-rr-pencil:before{content:"\edaa"}
@@ -63,13 +66,16 @@ i[class^="fi-rr-"]:before, i[class*=" fi-rr-"]:before, span[class^="fi-rr-"]:bef
 .fi-rr-refresh:before{content:"\ef4b"}
 .fi-rr-running:before{content:"\efbd"}
 .fi-rr-s:before{content:"\efc3"}
+.fi-rr-script:before{content:"\f007"}
 .fi-rr-search:before{content:"\f015"}
 .fi-rr-shield-check:before{content:"\f04f"}
+.fi-rr-sign-out-alt:before{content:"\f08b"}
 .fi-rr-staff:before{content:"\f19e"}
 .fi-rr-stethoscope:before{content:"\f1c3"}
 .fi-rr-tap:before{content:"\f24c"}
 .fi-rr-tasks:before{content:"\f252"}
 .fi-rr-time-past:before{content:"\f2b3"}
+.fi-rr-total:before{content:"\f2e8"}
 .fi-rr-trash:before{content:"\f31c"}
 .fi-rr-umbrella-beach:before{content:"\f388"}
 .fi-rr-up:before{content:"\f395"}
@@ -337,6 +343,31 @@ span.cnt{font:inherit !important;color:inherit !important;letter-spacing:inherit
 .seg4 button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12.5px;padding:7px 2px;line-height:1.15}
 .seg4 small{font-size:11px;font-weight:700;opacity:.7}
 .seg4 .dotn{opacity:1;color:#fff;background:var(--red);border-radius:99px;padding:0 6px}
+/* ---------- desktop layout (wide screens: browser or Telegram Desktop) ---------- */
+.desk-only{display:none}
+@media (min-width:980px){
+  .desk-only{display:flex}
+  .app{max-width:1180px;margin:0 auto 0 252px;padding:28px 36px 48px}
+  header h1{font-size:26px}
+  .tabs{left:20px;top:20px;bottom:20px;transform:none;width:212px;flex-direction:column;justify-content:flex-start;gap:4px;padding:14px;border-radius:26px}
+  .tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:14px;border-radius:14px;width:100%}
+  .tabs .fi{font-size:18px}
+  .side-brand{align-items:center;gap:10px;padding:6px 8px 16px;border-bottom:1px solid var(--track);margin-bottom:8px}
+  .side-brand img{width:34px;height:34px;border-radius:50%}.side-brand b{font-size:14px;letter-spacing:.04em}
+  .side-extra{flex-direction:column;gap:4px;margin-top:auto;border-top:1px solid var(--track);padding-top:8px}
+  .side-extra button{display:flex;align-items:center;gap:12px;padding:11px 14px;border:0;background:transparent;color:var(--muted);font-size:13.5px;font-weight:650;border-radius:14px;cursor:pointer;width:100%}
+  .side-extra button:hover,.tabs button:hover{background:var(--glass-2)}
+  .fab{right:40px;bottom:40px}
+  .sheet{left:auto;right:0;top:0;bottom:0;width:min(540px,46vw);max-height:none;height:100vh;margin:0;border-radius:28px 0 0 28px;
+    transform:translateX(105%);padding:22px 26px 30px}
+  .sheet.on{transform:none}
+  .grab{display:none}
+  .ptr{display:none}
+  .dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+  .dgrid .label:first-child{margin-top:0}
+  .cols{columns:2 380px;column-gap:22px}.colblock{break-inside:avoid;display:inline-block;width:100%}
+  .seg,.search{max-width:760px}
+}
 /* shifts */
 .shifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .shiftc{padding:14px 16px;border-radius:var(--r-md)}
@@ -379,10 +410,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gl
 </div>
 
 <nav class="tabs glass hidden" id="tabs">
+  <div class="side-brand desk-only"><img src="logo.webp" alt=""><b>MCTS STATUS</b></div>
   <button data-tab="home" class="on"><i class="fi fi-rr-home"></i>Status</button>
   <button data-tab="off"><i class="fi fi-rr-calendar-clock"></i>Off &amp; Leave</button>
   <button data-tab="tasks"><i class="fi fi-rr-list-check"></i>Tasks</button>
   <button data-tab="staff"><i class="fi fi-rr-users"></i>Staff</button>
+  <div class="side-extra desk-only">
+    <button type="button" id="sideRefresh"><i class="fi fi-rr-refresh"></i>Refresh</button>
+    <button type="button" id="sideLogout" class="hidden"><i class="fi fi-rr-sign-out-alt"></i>Log out</button>
+  </div>
 </nav>
 <button class="fab hidden" id="fab" aria-label="Add"><i class="fi fi-rr-plus"></i></button>
 <input type="file" id="photoInput" accept="image/*" class="hidden">
@@ -399,7 +435,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '31';
+const APP_VERSION = '32';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -495,12 +531,61 @@ function shrinkPhoto(file) {
 }
 
 // ---------- API ----------
+const BOT_NAME = 'mctsstatus_bot';
+const IN_TG = !!(tg && tg.initData);
+function webLogin() {
+  try { const d = JSON.parse(localStorage.getItem('tgLogin') || 'null'); if (d && Date.now() / 1000 - d.auth_date < 30 * 86400) return d; } catch (e) {}
+  return null;
+}
 async function api(action, fields = {}) {
   if (DEMO) return demoApi(action, fields);
-  const res = await fetch(API_URL + '?api=1', {method:'POST', body: JSON.stringify(Object.assign({initData: tg.initData, action}, fields))});
+  const who = IN_TG ? {initData: tg.initData} : {loginData: webLogin()};
+  const res = await fetch(API_URL + '?api=1', {method:'POST', body: JSON.stringify(Object.assign(who, {action}, fields))});
   if (!res.ok) throw new Error('Server error ' + res.status);
   return res.json();
 }
+
+// Browser (desktop) login with Telegram's own login button.
+function loginGate(note) {
+  $('#tabs').classList.add('hidden'); $('#fab').classList.add('hidden'); $('#alertBtn').classList.add('hidden');
+  $('#subtitle').textContent = 'Log in to continue';
+  $('#main').innerHTML = `<div class="view"><div class="glass gate" style="margin-top:8vh;max-width:460px;margin-left:auto;margin-right:auto">
+    <img class="logo" src="logo.webp" alt=""><h2>Log in with Telegram</h2>
+    <p>Use the same Telegram account you use with @${BOT_NAME}. Only approved people can see anything.</p>
+    ${note ? `<p style="color:var(--red)">${esc(note)}</p>` : ''}<div id="tgLoginBox" style="margin-top:18px;min-height:48px"></div>
+    <p style="font-size:12.5px;margin-top:14px">On your phone? Open the bot in Telegram and tap <b>Open app</b>.</p></div></div>`;
+  window.onTelegramAuth = (u) => { localStorage.setItem('tgLogin', JSON.stringify(u)); haptic('success'); load(); };
+  const sc = document.createElement('script');
+  sc.async = true; sc.src = 'https://telegram.org/js/telegram-widget.js?22';
+  sc.setAttribute('data-telegram-login', BOT_NAME); sc.setAttribute('data-size', 'large'); sc.setAttribute('data-radius', '12');
+  sc.setAttribute('data-onauth', 'onTelegramAuth(user)'); sc.setAttribute('data-request-access', 'write');
+  $('#tgLoginBox').appendChild(sc);
+}
+function logout() {
+  confirmThen('Log out of MCTS STATUS on this computer?', () => {
+    localStorage.removeItem('tgLogin');
+    Object.keys(localStorage).filter((k) => /^(ph:|al1:)/.test(k)).forEach((k) => localStorage.removeItem(k));
+    location.reload();
+  });
+}
+
+// Keep phone and desktop in step: ask the server every 15 s (and on return) whether anything changed.
+let syncing = false;
+async function syncCheck() {
+  if (!D || busy || syncing || document.hidden) return;
+  if (stack.length && stack[stack.length - 1].after) return; // a form is open: don't disturb typing
+  syncing = true;
+  try {
+    const r = await api('ping');
+    if (r.ok && r.stamp && r.stamp !== D.stamp) {
+      const r2 = await api('load');
+      if (r2.ok && !(stack.length && stack[stack.length - 1].after)) { D = r2.data; render(); refreshSheet(); syncPhotos(); }
+    }
+  } catch (e) { /* offline: try again next time */ }
+  syncing = false;
+}
+setInterval(syncCheck, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncCheck(); });
 
 async function load(spin) {
   const btn = $('#ptr');
@@ -592,6 +677,7 @@ function joinGate(r) {
 
 function gate(r) {
   if (r.error === 'not_allowed') return joinGate(r);
+  if (r.error === 'auth' && !IN_TG && !DEMO) { localStorage.removeItem('tgLogin'); return loginGate('Your login has expired. Please log in again.'); }
   $('#tabs').classList.add('hidden'); $('#fab').classList.add('hidden'); $('#alertBtn').classList.add('hidden');
   $('#subtitle').textContent = '';
   const id = r.id ? `<p>Your Telegram ID: <code>${esc(r.id)}</code></p><p>Send it to the admin to get access.</p>` : '';
@@ -637,7 +723,7 @@ function render() {
   $('#tabs').classList.remove('hidden');
   $('#subtitle').textContent = fmt(D.today, {weekday:'short',day:'numeric',month:'short'}) + ' · updated ' + D.updated;
   drawAlertBadge();
-  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('#tabs button[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   const onPlans = tab === 'off' && offSeg === 'plans';
   $('#fab').classList.toggle('hidden', !isEditor() && !(onPlans && D.me.sn) && tab !== 'tasks');
   const html = {home: homeView, off: offView, tasks: tasksView, staff: staffView}[tab]();
@@ -683,7 +769,7 @@ function homeView() {
   const overdue = D.staff.filter((s) => s.postout && s.postout < D.today).length;
   const soon = D.staff.filter((s) => s.postout && s.postout >= D.today && days(D.today, s.postout) <= 90).length;
   const arrow = ic('angle-small-right');
-  return `
+  return `<div class="dgrid"><div>
   <section class="glass hero">
     <div class="ring tap" data-group="on">
       <svg viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--green)"/><stop offset="1" stop-color="var(--cyan)"/></linearGradient></defs>
@@ -710,6 +796,7 @@ function homeView() {
         const on = r.posted - r.off;
         return `<div class="dept tap" data-group="dept:${esc(r.dept)}"><div class="n">${esc(r.dept)}</div><div class="bar"><div style="width:${on * 100 / r.posted}%"></div></div><div class="c">${on}/${r.posted}</div>${arrow}</div>`; }).join(''); }).join('')}
   </section>
+  </div><div>
   ${shiftsCard()}
   <div class="trio" style="margin-top:14px">
     <div class="glass tap" data-group="officers"><b class="cnt" data-to="${D.ranks.officers}">${D.ranks.officers}</b><span>Officers</span></div>
@@ -724,7 +811,8 @@ function homeView() {
     <div style="flex:1"><b>${pendingPlans().length} leave request${pendingPlans().length === 1 ? '' : 's'} waiting</b><span>Tap to approve or reject</span></div>${arrow}</section>` : ''}
   ${overdue || soon ? `<section class="glass alert tap" data-postings="1" style="margin-top:14px">
     <div class="ic" style="background:${tint('var(--amber)', 22)};color:var(--amber)">${ic('hourglass-end')}</div>
-    <div style="flex:1"><b>${overdue} posting${overdue === 1 ? '' : 's'} overdue</b><span>${soon} due in the next 90 days</span></div>${arrow}</section>` : ''}`;
+    <div style="flex:1"><b>${overdue} posting${overdue === 1 ? '' : 's'} overdue</b><span>${soon} due in the next 90 days</span></div>${arrow}</section>` : ''}
+  </div></div>`;
 }
 
 function shiftsCard() {
@@ -782,9 +870,12 @@ function staffView() {
   const segs = keys.length > 1 || keys[0] ? `<div class="seg glass">${[['all', 'All']].concat(keys.map((k) => [k, shiftName(k)])).map(([k, l]) =>
       `<button data-shift="${esc(k)}" class="${shiftFilter === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>` : '';
   return `<div class="search glass">${ic('search')}<input id="q" placeholder="Search name, SN, rank…" autocomplete="off"></div>${segs}
-    ${order.filter((d) => byDept[d]).map((d) => `<div class="label">${esc(d)} · ${byDept[d].length}</div>
-    <section class="glass list">${byDept[d].map((s) => personRow(s, false)).join('')}</section>`).join('')
-    || `<section class="glass"><div class="empty">${ic('search')}No one found</div></section>`}`;
+    ${(() => {
+      const shown = order.filter((d) => byDept[d]);
+      return shown.length ? `<div class="cols">${shown.map((d) => `<div class="colblock"><div class="label">${esc(d)} · ${byDept[d].length}</div>
+        <section class="glass list">${byDept[d].map((s) => personRow(s, false)).join('')}</section></div>`).join('')}</div>`
+        : `<section class="glass"><div class="empty">${ic('search')}No one found</div></section>`;
+    })()}`;
 }
 
 function postsView() {
@@ -1553,7 +1644,10 @@ function toast(msg, bad) {
 }
 function switchTab(t) { if (t === 'leave') { t = 'off'; offSeg = 'plans'; } tab = t; haptic('tap'); window.scrollTo({top: 0}); render(); }
 
-document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+document.querySelectorAll('#tabs button[data-tab]').forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+$('#sideRefresh').onclick = () => { haptic('tap'); load(true); };
+$('#sideLogout').onclick = logout;
+if (!IN_TG && !DEMO) $('#sideLogout').classList.remove('hidden');
 $('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : tab === 'off' && offSeg === 'plans' ? planForm() : tab === 'tasks' ? taskForm() : offForm(''); };
 $('#scrim').onclick = closeSheet;
 // Swipe down from the top to refresh.
@@ -1639,6 +1733,7 @@ function demoApi(action, f) {
   if (action === 'deleteBft') { W.profiles[f.sn].bft = W.profiles[f.sn].bft.filter((x) => x.attempt !== f.attempt); msg = 'BFT removed'; }
   if (action === 'saveCqt') { const p = W.profiles[f.sn] = W.profiles[f.sn] || {private:true, bft:[], cqt:[]}; p.cqt = p.cqt.filter((x) => x.year !== f.year).concat([{year:f.year, score:f.score === '' ? '' : +f.score, grade:f.grade}]).sort((a, b) => (a.year < b.year ? 1 : -1)); msg = 'CQT saved'; }
   if (action === 'deleteCqt') { W.profiles[f.sn].cqt = W.profiles[f.sn].cqt.filter((x) => x.year !== f.year); msg = 'CQT removed'; }
+  if (action === 'ping') return Promise.resolve({ok: true, stamp: W.stamp || '1'});
   if (action === 'exportProfile') return Promise.resolve({ok: true, message: 'PDF sent (preview only)'});
   if (action === 'exportRecords') return Promise.resolve({ok: true, message: '✅ PDF sent to your Telegram chat (demo).'});
   if (action === 'addTask') { const to = person(f.toSn); W.tasks.push({id: W.next++, title: f.title, details: f.details, by: 'Demo', bySn: W.me.sn, toSn: f.toSn, to: to.rank + ' ' + to.name, due: f.due, priority: f.priority, status: 'OPEN', progress: 0,
@@ -1677,7 +1772,7 @@ function demoApi(action, f) {
     groups:groups.map((g) => ({name:g.name, rows:g.depts.map((d) => ({dept:d, posted:W.staff.filter((s) => s.dept === d).length, off:W.staff.filter((s) => s.dept === d && s.off).length}))})),
     ranks:{officers:W.staff.filter((s) => OFFICERS.includes(s.rank)).length, wos:W.staff.filter((s) => WOS.includes(s.rank)).length, enlisted:W.staff.filter((s) => !OFFICERS.includes(s.rank) && !WOS.includes(s.rank)).length},
     rankList:['LTG','MG','BG','COL','LTC','MAJ','CPT','FLT','LT','CWO','WO 4','WO 3','WO 2','WO 1','CSM','SM','1SG','SFC','SSGT','SGT','CPL','LCPL','PTE'],
-    fields:FIELD_LABELS, staff:W.staff, active, upcoming, plans:W.plans, history, alert:W.alert, canSetAlert:true, tasks:W.tasks, seesAllTasks:true, profiles:W.profiles,
+    stamp: W.stamp || '1', fields:FIELD_LABELS, staff:W.staff, active, upcoming, plans:W.plans, history, alert:W.alert, canSetAlert:true, tasks:W.tasks, seesAllTasks:true, profiles:W.profiles,
     alertLevels:[['RED-2','Red 2','red','2'],['RED-1','Red 1','red','1'],['AMBER-2','Amber 2','amber','2'],['AMBER-1','Amber 1','amber','1'],['YELLOW-2','Yellow 2','yellow','2'],
       ['YELLOW-1','Yellow 1','yellow','1'],['BLUE-2','Blue 2','blue','2'],['BLUE-1','Blue 1','blue','1'],['GREEN','Green','green','']].map(([code, label, color, num]) => ({code, label, color, num})),
   }));
@@ -1693,8 +1788,8 @@ if (tg) {
 }
 applyTheme();
 if (new URLSearchParams(location.search).has('real')) fetch('../preview/real.json').then((r) => r.json()).then((j) => { window.__real = j; load(); });
-else if (DEMO || (tg && tg.initData)) load();
-else gate({message: 'This app works inside Telegram. Open it from the MCTS bot menu.'});
+else if (DEMO || IN_TG || webLogin()) load();
+else loginGate();
 </script>
 </body>
 </html>
