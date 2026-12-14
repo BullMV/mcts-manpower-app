@@ -255,6 +255,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
 .btn.red{color:var(--red)}
 .btn[disabled]{opacity:.55}
 .actions{display:grid;gap:9px;margin-top:8px}
+.tb-btn{width:auto;flex:none;margin:0;padding:11px 16px;font-size:14px}
 /* toast */
 .toast{position:fixed;z-index:40;left:50%;top:calc(var(--top) + 14px);transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,.9,.2,1);
   padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center}
@@ -462,7 +463,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '33';
+const APP_VERSION = '36';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -819,7 +820,7 @@ function homeView() {
       const k = catOf(c.code);
       return `<span class="chip tap" data-group="cat:${c.code}" style="background:${tint(k.color)};border:1px solid ${tint(k.color, 35)};color:${k.color}">${ic(k.icon)}<span style="color:var(--text)">${esc(k.label)}</span><i>${c.count}</i></span>`; }).join('')}</div>`
     : `<div class="empty" style="padding:8px">${ic('check-circle', 'style="color:var(--green)"')}Everyone is on parade</div>`}</section>
-  <div class="label">Departments</div>
+  <div class="label">Departments${isEditor() ? `<span class="hint tap" data-act="depts" style="color:var(--blue);font-weight:650;cursor:pointer">Manage</span>` : ''}</div>
   <section class="glass card">${D.groups.map((g) => {
       const rows = g.rows.filter((r) => r.posted);
       if (!rows.length) return '';
@@ -903,7 +904,7 @@ function staffView() {
   if (isDesk()) {
     const shown = order.filter((d) => byDept[d]);
     const status = (s) => s.off ? catBadge(s.off.cat) : `<span class="badge" style="background:${tint('var(--green)', 16)};color:var(--green)">${ic('check-circle')}On parade</span>`;
-    return `<div class="toolbar"><div class="search glass">${ic('search')}<input id="q" placeholder="Search name, SN, rank, department…" autocomplete="off"></div>${segs}</div>
+    return `<div class="toolbar"><div class="search glass">${ic('search')}<input id="q" placeholder="Search name, SN, rank, department…" autocomplete="off"></div>${segs}${isEditor() ? `<button class="btn ghost tb-btn" data-act="depts">${ic('building')}Departments</button>` : ''}</div>
       <div class="glass stable-wrap">${shown.length ? `<table class="stable"><thead><tr><th>Name</th><th>SN</th><th>Department</th><th>Appointment</th><th>Shift</th><th>Status</th></tr></thead>
         <tbody>${shown.map((d) => `<tr class="grp-row"><td colspan="6">${esc(d)} <span>${byDept[d].length}</span></td></tr>` + byDept[d].map((s) => `
           <tr class="tap" data-sn="${esc(s.sn)}"><td><div class="who">${avatar(s)}<div><b>${esc(s.rank)} ${esc(s.name)}</b>${s.dhivehi ? `<span class="dvs">${esc(s.dhivehi)}</span>` : ''}</div></div></td>
@@ -911,7 +912,9 @@ function staffView() {
             <td>${s.shift ? `<span class="spill">${esc(shiftName(s.shift))}</span>` : '<span class="muted">—</span>'}</td><td>${status(s)}</td></tr>`).join('')).join('')}</tbody></table>`
         : `<div class="empty">${ic('search')}No one found</div>`}</div>`;
   }
-  return `<div class="search glass">${ic('search')}<input id="q" placeholder="Search name, SN, rank…" autocomplete="off"></div>${segs}
+  return `${isEditor() ? `<section class="glass cta tap" data-act="depts"><div class="ic">${ic('building')}</div>
+      <div style="flex:1"><b>Departments</b><span>Create departments and add people to them</span></div>${ic('angle-small-right')}</section>` : ''}
+    <div class="search glass">${ic('search')}<input id="q" placeholder="Search name, SN, rank…" autocomplete="off"></div>${segs}
     ${(() => {
       const shown = order.filter((d) => byDept[d]);
       return shown.length ? `<div class="cols">${shown.map((d) => `<div class="colblock"><div class="label">${esc(d)} · ${byDept[d].length}</div>
@@ -951,7 +954,8 @@ function bind(root) {
   root.querySelectorAll('[data-postings]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => head('Postings', 'Post out dates for everyone') + postsView()); });
   root.querySelectorAll('[data-task]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => taskSheet(Number(el.dataset.task))); });
   root.querySelectorAll('[data-plan]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => planSheet(Number(el.dataset.plan))); });
-  root.querySelectorAll('[data-act]').forEach((el) => el.onclick = () => { haptic('tap'); ({plan: () => planForm(), link: linkForm})[el.dataset.act](); });
+  root.querySelectorAll('[data-act]').forEach((el) => el.onclick = () => { haptic('tap'); ({plan: () => planForm(), link: linkForm, depts: () => { stack = []; push(deptsSheet); }})[el.dataset.act](); });
+  root.querySelectorAll('[data-dept]').forEach((el) => el.onclick = () => { haptic('tap'); push(() => deptSheet(el.dataset.dept)); });
   root.querySelectorAll('[data-tab-go]').forEach((el) => el.onclick = () => switchTab(el.dataset.tabGo));
 }
 
@@ -1229,6 +1233,7 @@ function taskForm(t) {
 // ---------- personnel profile ----------
 const GRADES = {F:{label:'Fail', color:'#e5484d'}, Q:{label:'Qualified', color:'#3b6fe0'}, M:{label:'Marksman', color:'#0891b2'}, S:{label:'Sharp Shooter', color:'#7c3aed'}, E:{label:'Expert', color:'#2fa36b'}};
 const canEditPersonal = (sn) => isEditor() || (D.me.sn && D.me.sn === sn);
+const canFit = () => D.me.admin || isEditor(); // promotion date, BFT and CQT: admins and editors
 function ymdSince(from) {
   if (!from) return '';
   const [fy, fm, fd] = from.split('-').map(Number), [ty, tm, td] = D.today.split('-').map(Number);
@@ -1254,21 +1259,21 @@ function profileBlock(s) {
       ${prow('Address', addr || '<span style="color:var(--faint)">Not set</span>')}${prow('ID card', esc(p.idCard) || '<span style="color:var(--faint)">Not set</span>')}
       ${prow('Record card', esc(p.recordCard) || '<span style="color:var(--faint)">Not set</span>')}
       ${prow('Last promotion', p.promotion ? fmtY(p.promotion) : '<span style="color:var(--faint)">Not set</span>')}${prow('Time in rank', ymdSince(p.promotion) || '—')}</section>
-    ${canEditPersonal(s.sn) || D.me.admin ? `<button class="btn ghost" id="prEdit" style="margin-top:10px">${ic('pencil')}${D.me.sn === s.sn ? 'Edit my profile' : 'Edit profile'}</button>` : ''}${exportBtn}`;
+    ${canEditPersonal(s.sn) || canFit() ? `<button class="btn ghost" id="prEdit" style="margin-top:10px">${ic('pencil')}${D.me.sn === s.sn ? 'Edit my profile' : 'Edit profile'}</button>` : ''}${exportBtn}`;
   const bft = p.bft || [], cqt = p.cqt || [];
   html += `<div class="label">${ic('running')}BFT · 2 per year</div><section class="glass card pcard">${bft.length ? bft.map((b) => `
-      <div class="att ${D.me.admin ? 'tap' : ''}" data-bft="${esc(b.attempt)}"><div class="h"><span>${esc(b.attempt)}</span>
+      <div class="att ${canFit() ? 'tap' : ''}" data-bft="${esc(b.attempt)}"><div class="h"><span>${esc(b.attempt)}</span>
         ${b.result ? `<span class="badge" style="background:${tint(b.result === 'PASS' ? 'var(--green)' : 'var(--red)', 20)};color:${b.result === 'PASS' ? 'var(--green)' : 'var(--red)'}">${b.result === 'PASS' ? 'Pass' : 'Fail'}</span>` : ''}</div>
         <div class="g"><div><b>${b.pushups === '' ? '—' : b.pushups}</b><span>Push-ups</span></div><div><b>${b.situps === '' ? '—' : b.situps}</b><span>Sit-ups</span></div>
           <div><b>${esc(b.run) || '—'}</b><span>Run</span></div><div><b>${b.total === '' ? '—' : b.total}</b><span>Marks</span></div></div></div>`).join('')
       : '<div class="empty" style="padding:14px">No BFT results yet</div>'}
-      ${D.me.admin ? `<button class="addb" id="bftAdd">${ic('plus')}Add BFT result</button>` : ''}</section>`;
+      ${canFit() ? `<button class="addb" id="bftAdd">${ic('plus')}Add BFT result</button>` : ''}</section>`;
   html += `<div class="label">${ic('shield-check')}CQT · 1 per year</div><section class="glass card pcard">${cqt.length ? cqt.map((c) => { const g = GRADES[c.grade];
-      return `<div class="prow ${D.me.admin ? 'tap' : ''}" data-cqt="${esc(c.year)}" style="align-items:center"><span style="font-size:14px;color:var(--text);font-weight:700">${esc(c.year)}</span>
+      return `<div class="prow ${canFit() ? 'tap' : ''}" data-cqt="${esc(c.year)}" style="align-items:center"><span style="font-size:14px;color:var(--text);font-weight:700">${esc(c.year)}</span>
         <b style="display:flex;align-items:center;gap:10px">${c.score === '' ? '' : `<span style="color:var(--muted);font-weight:600;font-size:13px">${c.score} pts</span>`}
         ${g ? `<span style="font-size:13px;color:var(--muted);font-weight:600">${g.label}</span><span class="gr" style="background:${g.color}">${c.grade}</span>` : ''}</b></div>`; }).join('')
       : '<div class="empty" style="padding:14px">No CQT results yet</div>'}
-      ${D.me.admin ? `<button class="addb" id="cqtAdd">${ic('plus')}Add CQT result</button>` : ''}</section>`;
+      ${canFit() ? `<button class="addb" id="cqtAdd">${ic('plus')}Add CQT result</button>` : ''}</section>`;
   return html;
 }
 function wireProfile(s) {
@@ -1277,7 +1282,7 @@ function wireProfile(s) {
   if ($('#prPdf')) $('#prPdf').onclick = () => exportForm(s);
   if ($('#bftAdd')) $('#bftAdd').onclick = () => bftForm(s);
   if ($('#cqtAdd')) $('#cqtAdd').onclick = () => cqtForm(s);
-  if (D.me.admin) {
+  if (canFit()) {
     document.querySelectorAll('#sheetBody [data-bft]').forEach((el) => el.onclick = () => bftForm(s, (p.bft || []).find((b) => b.attempt === el.dataset.bft)));
     document.querySelectorAll('#sheetBody [data-cqt]').forEach((el) => el.onclick = () => cqtForm(s, (p.cqt || []).find((c) => c.year === el.dataset.cqt)));
   }
@@ -1350,7 +1355,7 @@ function profileForm(s) {
       <button class="addb" id="fAddPhone" type="button" style="margin-top:0">${ic('plus')}Add another number</button></div>
     <div class="two"><div class="field"><label>ID card number</label><input class="inp" id="fId" maxlength="20" value="${esc(p.idCard || '')}" placeholder="A123456"></div>
       <div class="field"><label>Record card number</label><input class="inp" id="fRec" maxlength="30" value="${esc(p.recordCard || '')}"></div></div>` : ''}
-    ${D.me.admin ? `<div class="field"><label>Last promotion date (admin)</label><input class="inp" type="date" id="fPromo" value="${esc(p.promotion || '')}"></div>` : ''}
+    ${canFit() ? `<div class="field"><label>Last promotion date</label><input class="inp" type="date" id="fPromo" value="${esc(p.promotion || '')}"></div>` : ''}
     <div class="days">🔒 Date of birth, address, ID card, record card, promotion, BFT and CQT are visible only to ${esc(s.name)}, editors and the CO.</div>
     <button class="btn" id="fSave">${ic('check')}Save</button>`, () => {
     if ($('#fAddPhone')) $('#fAddPhone').onclick = () => {
@@ -1367,7 +1372,7 @@ function profileForm(s) {
       if (personal) Object.assign(f, {fullName: $('#fFull').value.trim(), rank: $('#fRank').value, dob: $('#fDob').value, house: $('#fHouse').value.trim(),
         island: $('#fIsland').value.trim(), idCard: $('#fId').value.trim(), recordCard: $('#fRec').value.trim()});
       else Object.assign(f, {fullName: p.fullName || '', dob: p.dob || '', house: p.house || '', island: p.island || '', idCard: p.idCard || '', recordCard: p.recordCard || ''});
-      if (D.me.admin) f.promotion = $('#fPromo').value;
+      if (canFit()) f.promotion = $('#fPromo').value;
       if (await edit('saveProfile', f, 'Profile saved', true)) pop();
     };
   });
@@ -1658,6 +1663,78 @@ function removeForm(sn) {
   });
 }
 
+// ---------- departments (admins and editors) ----------
+const deptGroupOf = (d) => D.groups.find((g) => g.rows.some((r) => r.dept === d));
+const groupLabel = (n) => n === 'ATTACHMENTS' ? 'Not on the list' : n;
+const nPeople = (n) => `${n} ${n === 1 ? 'person' : 'people'}`;
+function deptsSheet() {
+  const n = D.groups.reduce((a, g) => a + g.rows.length, 0);
+  setTimeout(() => { const b = $('#dNew'); if (b) b.onclick = () => { haptic('tap'); deptForm(); }; }, 0);
+  return head('Departments', `${n} departments · tap one to add people, rename or delete`)
+    + `<button class="btn" id="dNew">${ic('plus')}New department</button>`
+    + D.groups.map((g) => `<div class="label" style="margin-top:16px">${esc(groupLabel(g.name))} · ${g.rows.length}</div>
+      <section class="glass list">${g.rows.map((r) => `<div class="row" data-dept="${esc(r.dept)}">
+        <div class="m"><div class="nm">${esc(r.dept)}</div><div class="ds">${r.posted ? `${nPeople(r.posted)} · ${r.posted - r.off} on parade` : 'No one yet'}</div></div>
+        <div class="rt">${ic('angle-small-right')}</div></div>`).join('')}</section>`).join('');
+}
+function deptSheet(d) {
+  const g = deptGroupOf(d);
+  if (!g) return head('Not found') + `<div class="empty">${ic('building')}This department no longer exists</div>`;
+  const people = D.staff.filter((s) => s.dept === d), on = people.filter((s) => !s.off).length;
+  setTimeout(() => {
+    const b = (id, fn) => { const el = $('#' + id); if (el) el.onclick = () => { haptic('tap'); fn(); }; };
+    b('dAdd', () => deptMove(d));
+    b('dEdit', () => deptForm(d));
+    b('dDel', () => people.length ? toast(`Move the ${nPeople(people.length)} in ${d} to another department first`, true)
+      : confirmThen(`Delete the ${d} department?`, async () => { if (await edit('deleteDept', {dept: d}, null, true)) pop(); }));
+  }, 0);
+  return head(esc(d), `${esc(groupLabel(g.name))} · ${nPeople(people.length)}${people.length ? ` · ${on} on parade` : ''}`)
+    + (people.length ? `<section class="glass list">${people.map((s) => personRow(s, false)).join('')}</section>`
+      : `<section class="glass"><div class="empty">${ic('users')}No one in this department yet</div></section>`)
+    + `<div class="actions" style="margin-top:14px"><button class="btn" id="dAdd">${ic('user-add')}Add people</button>
+      <button class="btn ghost" id="dEdit">${ic('pencil')}Rename or change group</button>
+      <button class="btn ghost" id="dDel" style="color:var(--red)">${ic('trash')}Delete department</button></div>`;
+}
+function deptForm(d) {
+  const groups = D.groups.map((g) => g.name).filter((n) => n !== 'ATTACHMENTS');
+  const cur = d ? (deptGroupOf(d) || {}).name : (groups.includes('DEPARTMENTS') ? 'DEPARTMENTS' : groups[0]);
+  form(head(d ? 'Edit department' : 'New department', d ? esc(d) : 'Then add people to it') + `
+    <div class="field"><label>Name</label><input class="inp" id="dN" maxlength="20" value="${esc(d || '')}" placeholder="e.g. MEDICAL" style="text-transform:uppercase"></div>
+    <div class="field"><label>Group</label><select class="inp" id="dG">${groups.map((g) => `<option value="${esc(g)}" ${g === cur ? 'selected' : ''}>${esc(g)}</option>`).join('')}<option value="__new">New group…</option></select></div>
+    <div class="field hidden" id="dGnWrap"><label>New group name</label><input class="inp" id="dGn" maxlength="30" placeholder="e.g. SUPPORT" style="text-transform:uppercase"></div>
+    <button class="btn" id="dGo">${ic('check')}${d ? 'Save' : 'Create department'}</button>`, () => {
+    $('#dG').onchange = () => $('#dGnWrap').classList.toggle('hidden', $('#dG').value !== '__new');
+    $('#dGo').onclick = async () => {
+      const name = $('#dN').value.trim().toUpperCase().replace(/\s+/g, ' ');
+      const isNew = $('#dG').value === '__new', group = isNew ? $('#dGn').value.trim().toUpperCase() : $('#dG').value;
+      if (!name) return toast('Give the department a name', true);
+      if (isNew && !group) return toast('Give the new group a name', true);
+      if (d) { if (await edit('editDept', {dept: d, name, group}, null, true)) { stack.pop(); stack.pop(); push(() => deptSheet(name)); } }
+      else if (await edit('addDept', {name, group}, null, true)) { stack.pop(); push(() => deptSheet(name)); }
+    };
+  });
+}
+function deptMove(d) {
+  const others = D.staff.filter((s) => s.dept !== d);
+  form(head('Add people', `Move people into ${esc(d)}`) + (others.length ? `
+    <div class="search glass" style="margin-bottom:10px">${ic('search')}<input id="mQ" placeholder="Search name, SN, department…" autocomplete="off"></div>
+    <div class="checks" id="mL" style="max-height:50vh">${others.map((s) => `<label data-q="${esc([s.sn, s.rank, s.name, s.dhivehi, s.dept].join(' ').toLowerCase())}"><input type="checkbox" value="${esc(s.sn)}">
+      <span style="flex:1">${esc(s.rank)} ${esc(s.name)}<br><span style="font-size:12px;color:var(--muted)">${esc(s.sn)} · now in ${esc(s.dept || '—')}</span></span></label>`).join('')}</div>
+    <div class="days">They move out of their current department into ${esc(d)}.</div>
+    <button class="btn" id="mGo">${ic('user-add')}Move here</button>`
+    : `<section class="glass"><div class="empty">${ic('users')}Everyone is already in ${esc(d)}</div></section>`), () => {
+    if (!others.length) return;
+    $('#mQ').oninput = () => { const q = $('#mQ').value.trim().toLowerCase(); document.querySelectorAll('#mL label').forEach((l) => l.style.display = !q || l.dataset.q.includes(q) ? '' : 'none'); };
+    const upd = () => { const n = document.querySelectorAll('#mL input:checked').length; $('#mGo').innerHTML = ic('user-add') + (n ? `Move ${nPeople(n)} here` : 'Move here'); };
+    document.querySelectorAll('#mL input').forEach((x) => x.onchange = upd);
+    $('#mGo').onclick = async () => {
+      const sns = [...document.querySelectorAll('#mL input:checked')].map((x) => x.value);
+      if (!sns.length) return toast('Tick at least one person', true);
+      if (await edit('moveToDept', {dept: d, sns}, null, true)) pop();
+    };
+  });
+}
+
 function staffForm() {
   const depts = [...new Set(D.groups.flatMap((g) => g.rows.map((r) => r.dept)))];
   form(head('Add staff', 'New person in the Staff sheet') + `
@@ -1787,6 +1864,10 @@ function demoApi(action, f) {
     x.updates.push({at: Date.now(), by: 'Demo', progress: p, note: f.note}); msg = 'Progress saved'; }
   if (action === 'editTask') { const x = W.tasks.find((y) => y.id === f.id); const to = person(f.toSn); Object.assign(x, f, {to: to.rank + ' ' + to.name}); msg = 'Task updated'; }
   if (action === 'cancelTask') { const x = W.tasks.find((y) => y.id === f.id); x.status = 'CANCELLED'; msg = 'Task cancelled'; }
+  if (action === 'addDept') { W.groups = W.groups || []; let g = W.groups.find((x) => x.name === f.group); if (!g) W.groups.push(g = {name:f.group, depts:[]}); g.depts.push(f.name); msg = 'Department ' + f.name + ' created'; }
+  if (action === 'editDept') { W.groups.forEach((g) => g.depts = g.depts.filter((x) => x !== f.dept)); let g = W.groups.find((x) => x.name === f.group); if (!g) W.groups.push(g = {name:f.group, depts:[]}); g.depts.push(f.name); W.staff.forEach((x) => { if (x.dept === f.dept) x.dept = f.name; }); msg = 'Saved'; }
+  if (action === 'deleteDept') { W.groups.forEach((g) => g.depts = g.depts.filter((x) => x !== f.dept)); msg = 'Department deleted'; }
+  if (action === 'moveToDept') { W.staff.forEach((x) => { if (f.sns.includes(x.sn)) x.dept = f.dept; }); msg = 'Moved to ' + f.dept; }
   if (action === 'linkMe') { W.linked[f.sn] = 1; W.me.sn = f.sn; msg = 'Profile linked'; }
   if (action === 'planLeave') { W.plans.push({id:W.next++, sn:f.sn, start:f.start, end:f.end, note:f.note, status:'PENDING', by:W.me.name}); msg = 'Sent to the CO'; }
   if (action === 'editPlan') { const x = P(f.id); if (x.offId) W.offs = W.offs.filter((o) => o.id !== x.offId); Object.assign(x, {start:f.start, end:f.end, note:f.note, status:'PENDING', decidedBy:'', decisionNote:'', offId:0}); msg = 'Leave plan updated'; }
@@ -1807,7 +1888,8 @@ function demoApi(action, f) {
   W.staff.forEach((s) => { s.off = active.find((a) => a.sn === s.sn) || null; s.linked = !!W.linked[s.sn]; });
   W.plans.forEach((x) => { const p = person(x.sn) || {}; Object.assign(x, {rank:p.rank, name:p.name, days:dd(x.start, x.end), mine:x.sn === W.me.sn}); });
   const history = W.past.concat(valid.map((o) => Object.assign({state:'ACTIVE'}, o)));
-  const groups = [{name:'HEADQUARTERS', depts:['CMD GP','HQ']}, {name:'DEPARTMENTS', depts:['TAC','WPN','PT','SWM','DI']}];
+  W.groups = W.groups || [{name:'HEADQUARTERS', depts:['CMD GP','HQ']}, {name:'DEPARTMENTS', depts:['TAC','WPN','PT','SWM','DI']}];
+  const groups = W.groups.map((g) => ({name:g.name, depts:g.depts.slice()}));
   const known = groups.flatMap((g) => g.depts), extra = [...new Set(W.staff.map((s) => s.dept))].filter((d) => !known.includes(d));
   if (extra.length) groups.push({name:'ATTACHMENTS', depts:extra});
   const off = W.staff.filter((s) => s.off).length;
