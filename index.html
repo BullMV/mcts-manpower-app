@@ -344,6 +344,8 @@ span.cnt{font:inherit !important;color:inherit !important;letter-spacing:inherit
 .seg4 small{font-size:11px;font-weight:700;opacity:.7}
 .seg4 .dotn{opacity:1;color:#fff;background:var(--red);border-radius:99px;padding:0 6px}
 /* ---------- desktop layout (wide screens: browser or Telegram Desktop) ---------- */
+.desk-title{display:none}
+.hdr-add{display:none !important}
 .desk-only{display:none}
 @media (min-width:980px){
   .desk-only{display:flex}
@@ -366,7 +368,31 @@ span.cnt{font:inherit !important;color:inherit !important;letter-spacing:inherit
   .dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
   .dgrid .label:first-child{margin-top:0}
   .cols{columns:2 380px;column-gap:22px}.colblock{break-inside:avoid;display:inline-block;width:100%}
-  .seg,.search{max-width:760px}
+  header{margin:0 0 22px;gap:16px}
+  header .logo{display:none}
+  .mob-title{display:none}.desk-title{display:inline}
+  .hdr-add{width:auto;margin:0;padding:11px 18px;font-size:14px;border-radius:14px}
+  .hdr-add:not(.hidden){display:flex !important}
+  .fab{display:none}
+  .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+  .toolbar .search{flex:1;margin:0}
+  .toolbar .seg{margin:0;flex:none;width:auto;max-width:none}
+  .toolbar .seg button{flex:none;padding:9px 18px}
+  .stable-wrap{padding:6px;border-radius:22px;overflow:hidden}
+  .stable{width:100%;border-collapse:separate;border-spacing:0}
+  .stable th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);padding:12px 16px 10px}
+  .stable td{padding:10px 16px;font-size:14px;border-top:1px solid var(--track);vertical-align:middle}
+  .stable tbody tr.tap{cursor:pointer;transition:background .15s}
+  .stable tbody tr.tap:hover td{background:var(--glass-2)}
+  .stable tbody tr.tap td:first-child{border-radius:14px 0 0 14px}.stable tbody tr.tap td:last-child{border-radius:0 14px 14px 0}
+  .stable .grp-row td{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);padding:16px 16px 8px;background:none !important}
+  .stable .grp-row span{color:var(--faint);font-weight:700;margin-left:6px}
+  .stable .who{display:flex;align-items:center;gap:12px}
+  .stable .who .av{width:38px;height:38px;border-radius:12px}
+  .stable .who b{display:block;font-weight:650}
+  .stable .dvs{display:block;font-family:'Faruma',var(--font);font-size:13px;color:var(--muted);direction:rtl;text-align:left;unicode-bidi:plaintext}
+  .stable .num{font-variant-numeric:tabular-nums;color:var(--muted)}
+  .stable .muted{color:var(--faint)}
 }
 /* shifts */
 .shifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
@@ -403,7 +429,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gl
 <div class="app">
   <header>
     <img class="logo" src="logo.webp" alt="MCTS" width="48" height="48">
-    <div class="t"><h1>MCTS STATUS</h1><div class="sub" id="subtitle">Loading…</div></div>
+    <div class="t"><h1><span class="mob-title">MCTS STATUS</span><span class="desk-title" id="deskTitle">MCTS STATUS</span></h1><div class="sub" id="subtitle">Loading…</div></div>
+    <button class="btn hdr-add hidden" id="hdrAdd" type="button"></button>
     <button class="alertwrap hidden" id="alertBtn" aria-label="Alert status"><span class="alertb" id="alertDot"></span><span class="alertl">Alert Status</span></button>
   </header>
   <main id="main"><div class="sk"></div><div class="sk" style="height:90px"></div><div class="sk" style="height:220px"></div></main>
@@ -435,7 +462,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '32';
+const APP_VERSION = '33';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -726,6 +753,10 @@ function render() {
   document.querySelectorAll('#tabs button[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   const onPlans = tab === 'off' && offSeg === 'plans';
   $('#fab').classList.toggle('hidden', !isEditor() && !(onPlans && D.me.sn) && tab !== 'tasks');
+  $('#deskTitle').textContent = {home: 'Status', off: 'Off & Leave', tasks: 'Tasks', staff: 'Staff'}[tab];
+  const addLabel = tab === 'staff' ? 'Add staff' : tab === 'tasks' ? 'New task' : onPlans ? 'Plan leave' : 'Mark off parade';
+  $('#hdrAdd').innerHTML = `${ic('plus')}${addLabel}`;
+  $('#hdrAdd').classList.toggle('hidden', $('#fab').classList.contains('hidden'));
   const html = {home: homeView, off: offView, tasks: tasksView, staff: staffView}[tab]();
   const keepFocus = tab === 'staff' && document.activeElement && document.activeElement.id === 'q';
   const pos = keepFocus ? document.activeElement.selectionStart : 0;
@@ -869,6 +900,17 @@ function staffView() {
   Object.keys(byDept).forEach((d) => { if (!order.includes(d)) order.push(d); });
   const segs = keys.length > 1 || keys[0] ? `<div class="seg glass">${[['all', 'All']].concat(keys.map((k) => [k, shiftName(k)])).map(([k, l]) =>
       `<button data-shift="${esc(k)}" class="${shiftFilter === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>` : '';
+  if (isDesk()) {
+    const shown = order.filter((d) => byDept[d]);
+    const status = (s) => s.off ? catBadge(s.off.cat) : `<span class="badge" style="background:${tint('var(--green)', 16)};color:var(--green)">${ic('check-circle')}On parade</span>`;
+    return `<div class="toolbar"><div class="search glass">${ic('search')}<input id="q" placeholder="Search name, SN, rank, department…" autocomplete="off"></div>${segs}</div>
+      <div class="glass stable-wrap">${shown.length ? `<table class="stable"><thead><tr><th>Name</th><th>SN</th><th>Department</th><th>Appointment</th><th>Shift</th><th>Status</th></tr></thead>
+        <tbody>${shown.map((d) => `<tr class="grp-row"><td colspan="6">${esc(d)} <span>${byDept[d].length}</span></td></tr>` + byDept[d].map((s) => `
+          <tr class="tap" data-sn="${esc(s.sn)}"><td><div class="who">${avatar(s)}<div><b>${esc(s.rank)} ${esc(s.name)}</b>${s.dhivehi ? `<span class="dvs">${esc(s.dhivehi)}</span>` : ''}</div></div></td>
+            <td class="num">${esc(s.sn)}</td><td>${esc(s.dept)}</td><td>${esc(s.appt) || '<span class="muted">—</span>'}</td>
+            <td>${s.shift ? `<span class="spill">${esc(shiftName(s.shift))}</span>` : '<span class="muted">—</span>'}</td><td>${status(s)}</td></tr>`).join('')).join('')}</tbody></table>`
+        : `<div class="empty">${ic('search')}No one found</div>`}</div>`;
+  }
   return `<div class="search glass">${ic('search')}<input id="q" placeholder="Search name, SN, rank…" autocomplete="off"></div>${segs}
     ${(() => {
       const shown = order.filter((d) => byDept[d]);
@@ -1648,6 +1690,9 @@ document.querySelectorAll('#tabs button[data-tab]').forEach((b) => b.onclick = (
 $('#sideRefresh').onclick = () => { haptic('tap'); load(true); };
 $('#sideLogout').onclick = logout;
 if (!IN_TG && !DEMO) $('#sideLogout').classList.remove('hidden');
+$('#hdrAdd').onclick = () => $('#fab').onclick();
+const isDesk = () => matchMedia('(min-width: 980px)').matches;
+matchMedia('(min-width: 980px)').addEventListener('change', () => render());
 $('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : tab === 'off' && offSeg === 'plans' ? planForm() : tab === 'tasks' ? taskForm() : offForm(''); };
 $('#scrim').onclick = closeSheet;
 // Swipe down from the top to refresh.
