@@ -331,6 +331,10 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .att .g b{display:block;font-size:15px}.att .g span{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
 .gr{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-weight:800;font-size:15px;color:#fff}
 .addb{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px dashed var(--stroke);background:transparent;color:var(--blue);font-weight:650;cursor:pointer}
+/* 4-way segment bar (Off & Leave) */
+.seg4 button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12.5px;padding:7px 2px;line-height:1.15}
+.seg4 small{font-size:11px;font-weight:700;opacity:.7}
+.seg4 .dotn{opacity:1;color:#fff;background:var(--red);border-radius:99px;padding:0 6px}
 /* shifts */
 .shifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .shiftc{padding:14px 16px;border-radius:var(--r-md)}
@@ -374,8 +378,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--gl
 
 <nav class="tabs glass hidden" id="tabs">
   <button data-tab="home" class="on"><i class="fi fi-rr-home"></i>Status</button>
-  <button data-tab="off"><i class="fi fi-rr-calendar-clock"></i>Off</button>
-  <button data-tab="leave"><i class="fi fi-rr-plane-departure"></i>Leave</button>
+  <button data-tab="off"><i class="fi fi-rr-calendar-clock"></i>Off &amp; Leave</button>
   <button data-tab="tasks"><i class="fi fi-rr-list-check"></i>Tasks</button>
   <button data-tab="staff"><i class="fi fi-rr-users"></i>Staff</button>
 </nav>
@@ -394,7 +397,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '29';
+const APP_VERSION = '30';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -505,7 +508,7 @@ async function load(spin) {
     if (!r.ok) return gate(r);
     D = r.data;
     if (!window.__deep) { window.__deep = 1; const q = new URLSearchParams(location.search);
-      if (q.get('tab') && ['home','off','leave','tasks','staff'].includes(q.get('tab'))) tab = q.get('tab');
+      if (q.get('tab') && ['home','off','leave','tasks','staff'].includes(q.get('tab'))) { tab = q.get('tab'); if (tab === 'leave') { tab = 'off'; offSeg = 'plans'; } }
       if (q.get('task')) { render(); stack = []; push(() => taskSheet(Number(q.get('task')))); } }
     render(); refreshSheet(); syncPhotos();
   } catch (e) {
@@ -601,8 +604,9 @@ function render() {
   $('#subtitle').textContent = fmt(D.today, {weekday:'short',day:'numeric',month:'short'}) + ' · updated ' + D.updated;
   drawAlertBadge();
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-  $('#fab').classList.toggle('hidden', (!isEditor() && !(tab === 'leave' && D.me.sn) && tab !== 'tasks'));
-  const html = {home: homeView, off: offView, leave: leaveView, tasks: tasksView, staff: staffView}[tab]();
+  const onPlans = tab === 'off' && offSeg === 'plans';
+  $('#fab').classList.toggle('hidden', !isEditor() && !(onPlans && D.me.sn) && tab !== 'tasks');
+  const html = {home: homeView, off: offView, tasks: tasksView, staff: staffView}[tab]();
   const keepFocus = tab === 'staff' && document.activeElement && document.activeElement.id === 'q';
   const pos = keepFocus ? document.activeElement.selectionStart : 0;
   $('#main').innerHTML = `<div class="${keepFocus ? '' : 'view'}">${html}</div>`;
@@ -716,10 +720,13 @@ function personRow(s, showDept = true) {
 }
 
 function offView() {
-  const seg = `<div class="seg glass"><button data-seg="today" class="${offSeg === 'today' ? 'on' : ''}">Today · ${D.active.length}</button>
-    <button data-seg="up" class="${offSeg === 'up' ? 'on' : ''}">Upcoming · ${D.upcoming.length}</button>
-    <button data-seg="rec" class="${offSeg === 'rec' ? 'on' : ''}">${ic('time-past')} Records</button></div>`;
+  const waiting = D.me.approver ? pendingPlans().length : 0;
+  const seg = `<div class="seg glass seg4"><button data-seg="today" class="${offSeg === 'today' ? 'on' : ''}">Today<small>${D.active.length}</small></button>
+    <button data-seg="up" class="${offSeg === 'up' ? 'on' : ''}">Upcoming<small>${D.upcoming.length}</small></button>
+    <button data-seg="plans" class="${offSeg === 'plans' ? 'on' : ''}">Leave plans${waiting ? `<small class="dotn">${waiting}</small>` : '<small>&nbsp;</small>'}</button>
+    <button data-seg="rec" class="${offSeg === 'rec' ? 'on' : ''}">Records<small>&nbsp;</small></button></div>`;
   if (offSeg === 'rec') return seg + recordsBody(recF, 'tab');
+  if (offSeg === 'plans') return seg + leaveView();
   const list = offSeg === 'today' ? D.active : D.upcoming.slice().sort((a, b) => (a.start < b.start ? -1 : 1));
   return `${seg}
     <section class="glass list">${list.length ? list.map(entryRow).join('')
@@ -1509,10 +1516,10 @@ function toast(msg, bad) {
   const t = $('#toast'); t.textContent = msg; t.style.color = bad ? 'var(--red)' : 'var(--text)';
   t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
 }
-function switchTab(t) { tab = t; haptic('tap'); window.scrollTo({top: 0}); render(); }
+function switchTab(t) { if (t === 'leave') { t = 'off'; offSeg = 'plans'; } tab = t; haptic('tap'); window.scrollTo({top: 0}); render(); }
 
 document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
-$('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : tab === 'leave' ? planForm() : tab === 'tasks' ? taskForm() : offForm(''); };
+$('#fab').onclick = () => { haptic('tap'); stack = []; tab === 'staff' ? staffForm() : tab === 'off' && offSeg === 'plans' ? planForm() : tab === 'tasks' ? taskForm() : offForm(''); };
 $('#scrim').onclick = closeSheet;
 // Swipe down from the top to refresh.
 (() => {
