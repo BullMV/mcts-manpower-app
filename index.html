@@ -385,7 +385,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwZxEqrNibPN9uXjcg3DQ0H
 
 const tg = window.Telegram && window.Telegram.WebApp;
 // Bump together with version.json on every publish. Phones holding an older copy reload themselves.
-const APP_VERSION = '24';
+const APP_VERSION = '25';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -1049,13 +1049,14 @@ function profileBlock(s) {
   const prow = (label, v) => v ? `<div class="prow"><span>${label}</span><b>${v}</b></div>` : '';
   let html = `<div class="label" style="margin-top:6px">${ic('id-badge')}Profile</div>
     <section class="glass card pcard">${prow('Full name', esc(p.fullName || s.name))}${prow('Service number', esc(s.sn))}${prow('Rank', esc(s.rank))}</section>`;
-  if (!p.private) return html + `<div class="lockn">${ic('lock')}Private details are visible only to ${esc(s.name)}, editors and the CO.</div>`;
+  const exportBtn = `<button class="btn ghost" id="prPdf" style="margin-top:10px">${ic('file-pdf')}Export profile as PDF</button>`;
+  if (!p.private) return html + `<div class="lockn">${ic('lock')}Private details are visible only to ${esc(s.name)}, editors and the CO.</div>` + exportBtn;
   const addr = [p.house, p.island].filter(Boolean).map(esc).join(', ');
   html += `<section class="glass card pcard">${prow('Date of birth', p.dob ? fmtY(p.dob) + ' · ' + ageOf(p.dob) : '<span style="color:var(--faint)">Not set</span>')}
       ${prow('Address', addr || '<span style="color:var(--faint)">Not set</span>')}${prow('ID card', esc(p.idCard) || '<span style="color:var(--faint)">Not set</span>')}
       ${prow('Record card', esc(p.recordCard) || '<span style="color:var(--faint)">Not set</span>')}
       ${prow('Last promotion', p.promotion ? fmtY(p.promotion) : '<span style="color:var(--faint)">Not set</span>')}${prow('Time in rank', ymdSince(p.promotion) || '—')}</section>
-    ${canEditPersonal(s.sn) || D.me.admin ? `<button class="btn ghost" id="prEdit" style="margin-top:10px">${ic('pencil')}${D.me.sn === s.sn ? 'Edit my profile' : 'Edit profile'}</button>` : ''}`;
+    ${canEditPersonal(s.sn) || D.me.admin ? `<button class="btn ghost" id="prEdit" style="margin-top:10px">${ic('pencil')}${D.me.sn === s.sn ? 'Edit my profile' : 'Edit profile'}</button>` : ''}${exportBtn}`;
   const bft = p.bft || [], cqt = p.cqt || [];
   html += `<div class="label">${ic('running')}BFT · 2 per year</div><section class="glass card pcard">${bft.length ? bft.map((b) => `
       <div class="att ${D.me.admin ? 'tap' : ''}" data-bft="${esc(b.attempt)}"><div class="h"><span>${esc(b.attempt)}</span>
@@ -1075,6 +1076,7 @@ function profileBlock(s) {
 function wireProfile(s) {
   const p = (D.profiles || {})[s.sn] || {};
   if ($('#prEdit')) $('#prEdit').onclick = () => profileForm(s);
+  if ($('#prPdf')) $('#prPdf').onclick = () => exportForm(s);
   if ($('#bftAdd')) $('#bftAdd').onclick = () => bftForm(s);
   if ($('#cqtAdd')) $('#cqtAdd').onclick = () => cqtForm(s);
   if (D.me.admin) {
@@ -1082,6 +1084,42 @@ function wireProfile(s) {
     document.querySelectorAll('#sheetBody [data-cqt]').forEach((el) => el.onclick = () => cqtForm(s, (p.cqt || []).find((c) => c.year === el.dataset.cqt)));
   }
 }
+function exportForm(s) {
+  const p = (D.profiles || {})[s.sn] || {};
+  const recs = recordsQuery({sn: s.sn, cat: 'ALL', period: 'all'});
+  const chk = (group, val, label, sub, on = true) => `<label><input type="checkbox" data-x="${group}" value="${esc(val)}" ${on ? 'checked' : ''}><span style="flex:1">${label}${sub ? `<br><span style="font-size:12px;color:var(--muted)">${sub}</span>` : ''}</span></label>`;
+  const group = (title, key, items) => items.length ? `<div class="field"><label style="display:flex;justify-content:space-between">${title}
+      <span><a href="#" data-all="${key}" style="color:var(--blue)">All</a> · <a href="#" data-none="${key}" style="color:var(--blue)">None</a></span></label>
+      <div class="checks">${items.join('')}</div></div>` : '';
+  const fileName = `${s.sn} ${s.rank} ${p.fullName || s.name}.pdf`;
+  form(head('Export profile', esc(fileName)) + `
+    ${group('Sections', 'sec', [chk('sec', 'photo', 'Photo', s.photo ? '' : 'No photo yet', !!s.photo), chk('sec', 'basic', 'Basic details', 'Service number, rank, full name, department, shift'),
+      ...(p.private ? [chk('sec', 'personal', 'Personal details', 'Date of birth, address, ID card, record card')] : []),
+      chk('sec', 'service', 'Service', p.private ? 'Posted dates, last promotion, time in rank' : 'Posted dates')])}
+    ${p.private ? group('BFT attempts', 'bft', (p.bft || []).map((b) => chk('bft', b.attempt, b.attempt, `${b.pushups === '' ? '—' : b.pushups} push-ups · ${b.situps === '' ? '—' : b.situps} sit-ups · ${esc(b.run) || '—'} · ${b.total === '' ? '—' : b.total} marks · ${b.result === 'PASS' ? 'Pass' : b.result === 'FAIL' ? 'Fail' : '—'}`))) : ''}
+    ${p.private ? group('CQT years', 'cqt', (p.cqt || []).map((c) => chk('cqt', c.year, c.year, `${c.score === '' ? '—' : c.score} pts · ${(GRADES[c.grade] || {label: '—'}).label}`))) : ''}
+    ${group(`Leave &amp; off-parade records (${recs.length})`, 'rec', recs.map((r) => chk('rec', r.id, catOf(r.cat).label + ' · ' + r.days + ' day' + (r.days === 1 ? '' : 's'),
+      `${r.start ? fmtY(r.start) : '…'} → ${r.end ? fmtY(r.end) : 'open'}${r.details ? ' · ' + esc(r.details) : ''}`)))}
+    ${!p.private ? `<div class="days">🔒 Private details aren't included: you can only export what you're allowed to see.</div>` : ''}
+    <button class="btn" id="xGo">${ic('file-pdf')}Export PDF to my Telegram</button>`, () => {
+    document.querySelectorAll('#sheetBody [data-all],#sheetBody [data-none]').forEach((a) => a.onclick = (ev) => {
+      ev.preventDefault(); const on = !!a.dataset.all, k = a.dataset.all || a.dataset.none;
+      document.querySelectorAll(`#sheetBody [data-x="${k}"]`).forEach((c) => c.checked = on); haptic('tap');
+    });
+    $('#xGo').onclick = async () => {
+      const got = (k) => [...document.querySelectorAll(`#sheetBody [data-x="${k}"]:checked`)].map((c) => c.value);
+      const sec = got('sec');
+      const f = {sn: s.sn, photo: sec.includes('photo'), basic: sec.includes('basic'), personal: sec.includes('personal'), service: sec.includes('service'),
+        bft: got('bft'), cqt: got('cqt'), records: got('rec').map(Number)};
+      if (!sec.length && !f.bft.length && !f.cqt.length && !f.records.length) return toast('Choose at least one thing', true);
+      $('#xGo').disabled = true; toast('Making the PDF…');
+      try { const r = await api('exportProfile', f); haptic(r.ok ? 'success' : 'error'); toast(r.ok ? 'PDF sent to your Telegram chat' : r.message, !r.ok); if (r.ok) pop(); }
+      catch (e) { toast(e.message, true); }
+      if ($('#xGo')) $('#xGo').disabled = false;
+    };
+  });
+}
+
 function profileForm(s) {
   const p = (D.profiles || {})[s.sn] || {}, personal = canEditPersonal(s.sn);
   form(head(D.me.sn === s.sn ? 'Edit my profile' : 'Edit profile', `${esc(s.rank)} ${esc(s.name)} · SN ${esc(s.sn)}`) + `
@@ -1483,6 +1521,7 @@ function demoApi(action, f) {
   if (action === 'deleteBft') { W.profiles[f.sn].bft = W.profiles[f.sn].bft.filter((x) => x.attempt !== f.attempt); msg = 'BFT removed'; }
   if (action === 'saveCqt') { const p = W.profiles[f.sn] = W.profiles[f.sn] || {private:true, bft:[], cqt:[]}; p.cqt = p.cqt.filter((x) => x.year !== f.year).concat([{year:f.year, score:f.score === '' ? '' : +f.score, grade:f.grade}]).sort((a, b) => (a.year < b.year ? 1 : -1)); msg = 'CQT saved'; }
   if (action === 'deleteCqt') { W.profiles[f.sn].cqt = W.profiles[f.sn].cqt.filter((x) => x.year !== f.year); msg = 'CQT removed'; }
+  if (action === 'exportProfile') return Promise.resolve({ok: true, message: 'PDF sent (preview only)'});
   if (action === 'exportRecords') return Promise.resolve({ok: true, message: '✅ PDF sent to your Telegram chat (demo).'});
   if (action === 'addTask') { const to = person(f.toSn); W.tasks.push({id: W.next++, title: f.title, details: f.details, by: 'Demo', bySn: W.me.sn, toSn: f.toSn, to: to.rank + ' ' + to.name, due: f.due, priority: f.priority, status: 'OPEN', progress: 0,
     visibility: f.visibility, viewers: f.viewers || [], mine: f.toSn === W.me.sn, owner: true, updates: []}); msg = 'Task assigned to ' + to.rank + ' ' + to.name; }
